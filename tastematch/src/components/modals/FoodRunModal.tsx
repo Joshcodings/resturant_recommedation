@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import { X, Send, Copy, Check, Plus, Trash2, AlertCircle, Utensils } from 'lucide-react';
 import type { RestaurantParsed } from '@/types/restaurant';
 import {
@@ -14,28 +14,18 @@ interface FoodRunModalProps {
 }
 
 export default function FoodRunModal({ restaurant, isOpen, onClose }: FoodRunModalProps) {
-  const [selectedDishes, setSelectedDishes] = useState<string[]>([]);
+  if (!isOpen || !restaurant) return null;
+  return <FoodRunModalInner key={restaurant.uid} restaurant={restaurant} onClose={onClose} />;
+}
+
+function FoodRunModalInner({ restaurant, onClose }: { restaurant: RestaurantParsed; onClose: () => void }) {
+  const suggestions = useMemo(() => getSuggestedDishesForRestaurant(restaurant), [restaurant]);
+  const [selectedDishes, setSelectedDishes] = useState<string[]>(() => suggestions.slice(0, 2));
   const [customDish, setCustomDish] = useState('');
   const [copied, setCopied] = useState(false);
-
-  // Initialize with top 2 suggestions when restaurant changes or modal opens
-  useEffect(() => {
-    if (restaurant && isOpen) {
-      const suggestions = getSuggestedDishesForRestaurant(restaurant);
-      setSelectedDishes(suggestions.slice(0, 2));
-      setCopied(false);
-    }
-  }, [restaurant, isOpen]);
-
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
 
-  const suggestions = useMemo(() => {
-    if (!restaurant) return [];
-    return getSuggestedDishesForRestaurant(restaurant);
-  }, [restaurant]);
-
   const foodRun = useMemo(() => {
-    if (!restaurant) return null;
     return formatFoodRunMessage({
       restaurantName: restaurant.restaurant_name,
       localityOrCity: `${restaurant.locality || restaurant.city}, ${restaurant.city}`,
@@ -45,8 +35,6 @@ export default function FoodRunModal({ restaurant, isOpen, onClose }: FoodRunMod
       restaurantUid: restaurant.uid,
     });
   }, [restaurant, selectedDishes]);
-
-  if (!isOpen || !restaurant || !foodRun) return null;
 
   const handleToggleDish = (dish: string) => {
     if (selectedDishes.includes(dish)) {

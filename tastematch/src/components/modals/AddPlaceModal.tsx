@@ -10,7 +10,7 @@
  * - Strictly declares this is stored in the browser, never pretends it's on a central server
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useCommunity } from '@/context/CommunityContext';
 import { NIGERIAN_STATE_CAPITALS } from '@/config/nigerianCapitals';
 import { trackEvent } from '@/lib/analytics';
@@ -59,6 +59,22 @@ export default function AddPlaceModal({
   defaultCity = 'Lagos',
   onPlaceAdded,
 }: Props) {
+  if (!open) return null;
+  return (
+    <AddPlaceModalInner
+      key={defaultCity}
+      onClose={onClose}
+      defaultCity={defaultCity}
+      onPlaceAdded={onPlaceAdded}
+    />
+  );
+}
+
+function AddPlaceModalInner({
+  onClose,
+  defaultCity = 'Lagos',
+  onPlaceAdded,
+}: Omit<Props, 'open'>) {
   const { addCommunityPlace, communityPlaces, exportPlaceAsGeoJSON, exportPlaceAsOSMTags } =
     useCommunity();
 
@@ -87,13 +103,6 @@ export default function AddPlaceModal({
   const [accuracyWarning, setAccuracyWarning] = useState<string | null>(null);
   const [needsPinConfirmation, setNeedsPinConfirmation] = useState(false);
   const [pinConfirmed, setPinConfirmed] = useState(true);
-
-  // Sync city when defaultCity changes
-  useEffect(() => {
-    if (defaultCity) setCity(defaultCity);
-  }, [defaultCity]);
-
-  if (!open) return null;
 
   const handleUseLocation = () => {
     if (typeof window === 'undefined' || !navigator.geolocation) {

@@ -18,6 +18,7 @@ import { useOwner } from '@/context/OwnerContext';
 import ClaimRestaurantModal from '@/components/owner/ClaimRestaurantModal';
 import OwnerToolkit from '@/components/owner/OwnerToolkit';
 import { trackEvent } from '@/lib/analytics';
+import { getPlaceSlug, parsePlaceSlug } from '@/lib/routes';
 import type { RestaurantParsed } from '@/types/restaurant';
 
 export default function ClaimView() {
@@ -27,16 +28,22 @@ export default function ClaimView() {
   const { getOwnerByUid } = useOwner();
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedPlace, setSelectedPlace] = useState<RestaurantParsed | null>(() => {
+  const [userSelection, setUserSelection] = useState<RestaurantParsed | null | undefined>(undefined);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const routePlace = useMemo(() => {
     if (!placeSlug || data.length === 0) return null;
+    const parsedUid = parsePlaceSlug(placeSlug);
     return (
       data.find((r) => {
-        const slug = `${r.restaurant_name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${r.uid.replace(/[^a-z0-9]+/g, '-')}`;
-        return slug === placeSlug || r.uid === placeSlug;
+        if (parsedUid && r.uid === parsedUid) return true;
+        return getPlaceSlug(r) === placeSlug || r.uid === placeSlug;
       }) || null
     );
-  });
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  }, [placeSlug, data]);
+
+  const selectedPlace = userSelection !== undefined ? userSelection : routePlace;
+  const setSelectedPlace = (place: RestaurantParsed | null) => setUserSelection(place);
 
   // Search filter for Nigeria restaurants
   const searchResults = useMemo(() => {

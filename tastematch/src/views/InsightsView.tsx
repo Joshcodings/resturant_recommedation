@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import { useRestaurants } from '@/context/RestaurantContext';
 import { DEFAULT_COUNTRY_NAME } from '@/config/defaults';
 import { computeLargestCity } from '@/lib/dataLoader';
@@ -36,17 +36,7 @@ export default function InsightsView() {
 
   const [activeTab, setActiveTab] = useState<ActiveTab>('market');
   const [country, setCountry] = useState<string>(DEFAULT_COUNTRY_NAME);
-  const [city, setCity] = useState('');
-
-  // Dynamically synchronize country and city when index loads
-  useEffect(() => {
-    if (Object.keys(countryCityIndex).length === 0) return;
-    const available = countryCityIndex[country] || [];
-    if (!available.includes(city) && available.length > 0) {
-      const largest = computeLargestCity(data, country) || available[0];
-      setCity(largest);
-    }
-  }, [countryCityIndex, country, city, data]);
+  const [selectedCity, setSelectedCity] = useState('');
 
   // Interactive ML Simulator state
   const [simPriceRange, setSimPriceRange] = useState(2);
@@ -57,7 +47,13 @@ export default function InsightsView() {
   const [simVotes, setSimVotes] = useState(150);
 
   const countries = Object.keys(countryCityIndex).sort();
-  const cities = countryCityIndex[country] || [];
+  const cities = useMemo(() => countryCityIndex[country] || [], [countryCityIndex, country]);
+  const city = useMemo(() => {
+    if (cities.length === 0) return selectedCity;
+    if (selectedCity && cities.includes(selectedCity)) return selectedCity;
+    return computeLargestCity(data, country) || cities[0] || '';
+  }, [cities, selectedCity, data, country]);
+  const setCity = setSelectedCity;
 
   // Filter dataset to selected city
   const cityData = useMemo(() => {
@@ -134,7 +130,7 @@ export default function InsightsView() {
     }
 
     return Object.entries(locMap)
-      .filter(([_, stats]) => stats.count >= 3)
+      .filter(([, stats]) => stats.count >= 3)
       .map(([name, stats]) => ({
         locality: name.length > 20 ? name.slice(0, 18) + '…' : name,
         fullLocality: name,

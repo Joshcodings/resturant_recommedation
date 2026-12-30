@@ -1,11 +1,11 @@
 // TasteMatch Service Worker for offline data caching
-const CACHE_NAME = 'tastematch-cache-v2';
+const CACHE_NAME = 'tastematch-cache-v3';
 const STATIC_URLS = [
   '/',
   '/index.html',
   '/favicon.svg',
   '/data/manifest.json',
-  '/data/country_city_index.json',
+  '/data/countries.json',
 ];
 
 self.addEventListener('install', (event) => {

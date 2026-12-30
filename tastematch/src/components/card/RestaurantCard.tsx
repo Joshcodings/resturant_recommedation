@@ -186,7 +186,11 @@ export default function RestaurantCard({
           title={saved ? 'Remove from shortlist' : 'Save to shortlist'}
           onClick={e => {
             e.stopPropagation();
-            saved ? removeFromShortlist(r.uid) : addToShortlist(r);
+            if (saved) {
+              removeFromShortlist(r.uid);
+            } else {
+              addToShortlist(r);
+            }
           }}
           style={{
             width: 32,

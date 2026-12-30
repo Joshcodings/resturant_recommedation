@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import { useRestaurants } from '@/context/RestaurantContext';
 import { groupRecommend } from '@/lib/groupRecommendation';
 import { planOwambeCrawl } from '@/lib/owambeCrawlPlanner';
@@ -47,49 +47,35 @@ export default function GroupView() {
   const { location } = useLocationContext();
   const { t } = useLanguage();
 
-  const [activeTab, setActiveTab] = useState<'consensus' | 'owambe'>('consensus');
+  const initialDeepLink = useMemo(() => {
+    const rawHash = typeof window !== 'undefined' ? window.location.hash : '';
+    const rawSearch = typeof window !== 'undefined' ? window.location.search : '';
+    return parsePlanDeepLink(rawHash) || parsePlanDeepLink(rawSearch);
+  }, []);
+
+  const [activeTab, setActiveTab] = useState<'consensus' | 'owambe'>(() =>
+    initialDeepLink && (initialDeepLink.type === 'crawl' || (initialDeepLink.stops && initialDeepLink.stops.length > 0))
+      ? 'owambe'
+      : 'consensus'
+  );
 
   const [country, setCountry] = useState<string>(DEFAULT_COUNTRY_NAME);
-  const [city, setCity] = useState('');
+  const [selectedCity, setSelectedCity] = useState(() => initialDeepLink?.city || '');
   const [priceRange, setPriceRange] = useState<(1 | 2 | 3 | 4) | null>(null);
-
-  // Dynamically synchronize country and city when index loads
-  useEffect(() => {
-    if (Object.keys(countryCityIndex).length === 0) return;
-    const available = countryCityIndex[country] || [];
-    if (!available.includes(city) && available.length > 0) {
-      const largest = computeLargestCity(data, country) || available[0];
-      setCity(largest);
-    }
-  }, [countryCityIndex, country, city, data]);
 
   // WhatsApp share modal state
   const [isCrawlShareOpen, setIsCrawlShareOpen] = useState(false);
-
-  // Restore shared crawl plan from deep link hash/query
-  useEffect(() => {
-    const rawHash = typeof window !== 'undefined' ? window.location.hash : '';
-    const rawSearch = typeof window !== 'undefined' ? window.location.search : '';
-    const parsed = parsePlanDeepLink(rawHash) || parsePlanDeepLink(rawSearch);
-    if (parsed) {
-      if (parsed.city) {
-        setCity(parsed.city);
-      }
-      if (parsed.type === 'crawl' || (parsed.stops && parsed.stops.length > 0)) {
-        setActiveTab('owambe');
-      }
-      if (parsed.order && (parsed.order.length === 2 || parsed.order.length === 3 || parsed.order.length === 4)) {
-        setCrawlStopsCount(parsed.order.length as 2 | 3 | 4);
-      }
-    }
-  }, []);
 
   // Consensus mode states
   const [cuisinesA, setCuisinesA] = useState<string[]>(['Nigerian', 'Fast Food']);
   const [cuisinesB, setCuisinesB] = useState<string[]>(['African', 'Grill']);
 
   // Owambe Crawl mode states (Feature 8)
-  const [crawlStopsCount, setCrawlStopsCount] = useState<2 | 3 | 4>(3);
+  const [crawlStopsCount, setCrawlStopsCount] = useState<2 | 3 | 4>(() => {
+    const len = initialDeepLink?.order?.length;
+    if (len === 2 || len === 3 || len === 4) return len;
+    return 3;
+  });
   const [selectedCrawlLocality, setSelectedCrawlLocality] = useState<string | null>(null);
   const [crawlDiets, setCrawlDiets] = useState<{
     halal: boolean;
@@ -105,7 +91,13 @@ export default function GroupView() {
   const [drawerRestaurant, setDrawerRestaurant] = useState<ScoredRestaurant | null>(null);
 
   const countries = Object.keys(countryCityIndex).sort();
-  const cities = countryCityIndex[country] || [];
+  const cities = useMemo(() => countryCityIndex[country] || [], [countryCityIndex, country]);
+  const city = useMemo(() => {
+    if (cities.length === 0) return selectedCity;
+    if (selectedCity && cities.includes(selectedCity)) return selectedCity;
+    return computeLargestCity(data, country) || cities[0] || '';
+  }, [cities, selectedCity, data, country]);
+  const setCity = setSelectedCity;
   const cityCuisines = getCuisines(city);
 
   const cityRestaurants = useMemo(() => {
@@ -121,7 +113,7 @@ export default function GroupView() {
       }
     }
     return Object.entries(counts)
-      .filter(([_, count]) => count >= 2)
+      .filter(([, count]) => count >= 2)
       .sort((a, b) => b[1] - a[1])
       .map(([loc]) => loc);
   }, [cityRestaurants]);

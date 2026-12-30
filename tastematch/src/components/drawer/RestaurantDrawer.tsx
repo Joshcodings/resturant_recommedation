@@ -126,13 +126,14 @@ export default function RestaurantDrawer({ restaurant, onClose, onOpenSimilar, o
   }, [restaurant, data, vocabulary]);
 
   // Phase 4: Track place_opened event (with place UID only, no coordinates or PII)
+  const restaurantUid = restaurant?.uid;
   useEffect(() => {
-    if (!restaurant) return;
+    if (!restaurantUid) return;
     trackEvent({
       type: 'place_opened',
-      placeUid: restaurant.uid,
+      placeUid: restaurantUid,
     });
-  }, [restaurant?.uid]);
+  }, [restaurantUid]);
 
   // Focus trap & Esc close
   useEffect(() => {
@@ -282,7 +283,7 @@ export default function RestaurantDrawer({ restaurant, onClose, onOpenSimilar, o
             </div>
             <p style={{ margin: '2px 0 0', fontSize: 14, color: 'var(--text-muted)', fontFamily: 'Inter, sans-serif' }}>
               <MapPin size={12} strokeWidth={1.5} style={{ display: 'inline', marginRight: 3 }} />
-              {r.locality} · {r.city}
+              {r.locality ? `${r.locality} · ${r.city}` : r.city}
             </p>
             {distanceFromLandmark && (
               <div style={{ marginTop: 4 }}>

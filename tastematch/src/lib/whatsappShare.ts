@@ -50,7 +50,7 @@ export function normalizePhoneNumber(raw: string, defaultCountryCode = '234'): N
   let cleaned = trimmed.replace(/^\+/, '');
 
   // Strip spaces, dashes, parentheses, brackets
-  cleaned = cleaned.replace(/[\s\-\(\)\[\]]/g, '');
+  cleaned = cleaned.replace(/[\s\-()[\]]/g, '');
 
   // If there are non-digit characters remaining (e.g. letters or invalid symbols)
   if (/[^\d]/.test(cleaned)) {

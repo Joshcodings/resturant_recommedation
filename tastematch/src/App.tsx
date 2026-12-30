@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { parsePlanDeepLink } from '@/lib/whatsappShare';
+import { getPlaceSlug } from '@/lib/routes';
 import { trackEvent } from '@/lib/analytics';
 import InstallPromptBanner from '@/components/common/InstallPromptBanner';
 import { ThemeProvider, useTheme } from '@/context/ThemeContext';
@@ -411,7 +412,7 @@ function AppShell() {
             path="/about"
             element={
               <div style={{ padding: '64px 24px', maxWidth: 680, margin: '0 auto' }}>
-                <AboutModal open={true} onClose={() => window.history.back()} />
+                <AboutModal open={true} onClose={() => navigate('/')} />
               </div>
             }
           />
@@ -454,8 +455,8 @@ function AppShell() {
       <ShortlistDrawer
         open={isShortlistOpen}
         onClose={() => setIsShortlistOpen(false)}
-        onSelectRestaurant={(_r: RestaurantParsed) => {
-          // Handled via session shortlist
+        onSelectRestaurant={(r: RestaurantParsed) => {
+          navigate(`/place/${getPlaceSlug(r)}`);
         }}
       />
     </div>

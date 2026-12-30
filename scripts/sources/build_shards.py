@@ -150,6 +150,7 @@ COUNTRY_CODES = {
     "Turkey": "TR",
     "UAE": "AE",
     "United Arab Emirates": "AE",
+    "UK": "UK",
     "United Kingdom": "GB",
 }
 
@@ -165,13 +166,6 @@ LICENCES = {
         "attribution": "Zomato Restaurant Kaggle archive for exploratory data analysis.",
     },
 }
-
-
-def slugify(text: str) -> str:
-    s = text.lower().strip()
-    s = re.sub(r"[^\w\s-]", "", s)
-    s = re.sub(r"[\s_-]+", "-", s)
-    return s or "unassigned"
 
 
 def main() -> None:

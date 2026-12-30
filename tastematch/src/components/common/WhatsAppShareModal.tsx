@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import {
   X,
   Share2,
@@ -33,8 +33,12 @@ interface Props {
   planDeepLink?: string;
 }
 
-export default function WhatsAppShareModal({
-  open,
+export default function WhatsAppShareModal(props: Props) {
+  if (!props.open) return null;
+  return <WhatsAppShareModalInner {...props} />;
+}
+
+function WhatsAppShareModalInner({
   onClose,
   title,
   message,
@@ -42,23 +46,11 @@ export default function WhatsAppShareModal({
 }: Props) {
   const [phoneInput, setPhoneInput] = useState('');
   const [rememberNumber, setRememberNumber] = useState(false);
-  const [recentNumbers, setRecentNumbers] = useState<string[]>([]);
+  const [recentNumbers, setRecentNumbers] = useState<string[]>(() => getRecentNumbers());
   const [copied, setCopied] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [isMobile, setIsMobile] = useState(false);
-  const [hasNativeShare, setHasNativeShare] = useState(false);
-
-  useEffect(() => {
-    if (open) {
-      setRecentNumbers(getRecentNumbers());
-      setIsMobile(isMobileDevice());
-      setHasNativeShare(typeof navigator !== 'undefined' && !!navigator.share);
-      setCopied(false);
-      setToastMessage(null);
-    }
-  }, [open]);
-
-  if (!open) return null;
+  const isMobile = isMobileDevice();
+  const hasNativeShare = typeof navigator !== 'undefined' && !!navigator.share;
 
   const phoneNorm = normalizePhoneNumber(phoneInput);
 

@@ -85,10 +85,20 @@ def validate_and_stage_claim(body_text: str, root_dir: str = '.') -> Dict[str, A
     if menu_url.lower() in ('not specified', 'none', 'n/a'):
         menu_url = None
 
-    cuisines_raw = parsed.get('cuisines / specialties', '').strip()
+    cuisines_raw = (
+        parsed.get('cuisines / specialties')
+        or parsed.get('cuisines')
+        or ''
+    ).strip()
+    if cuisines_raw.lower() in ('not specified', 'none', 'n/a', '_no response_'):
+        cuisines_raw = ''
     cuisines = [c.strip() for c in cuisines_raw.split(',') if c.strip()] if cuisines_raw else []
 
-    delivery_raw = parsed.get('do you offer delivery?', '').lower()
+    delivery_raw = (
+        parsed.get('do you offer delivery?')
+        or parsed.get('delivery available')
+        or ''
+    ).lower()
     delivery = True if 'yes' in delivery_raw else (False if 'no' in delivery_raw else None)
 
     proof_url = (

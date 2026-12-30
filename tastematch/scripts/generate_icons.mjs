@@ -23,14 +23,6 @@ async function generateIcons() {
 
   const page = await browser.newPage();
 
-  const svgContent = `
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-      <rect width="512" height="512" rx="128" fill="#0C0D10"/>
-      <circle cx="256" cy="256" r="110" fill="#C8F03C"/>
-      <text x="256" y="440" font-family="system-ui, -apple-system, sans-serif" font-size="44" font-weight="700" fill="#F4F5F6" text-anchor="middle" letter-spacing="2">TASTEMATCH</text>
-    </svg>
-  `;
-
   for (const size of [192, 512]) {
     await page.setViewport({ width: size, height: size });
     await page.setContent(`<!DOCTYPE html><html><body style="margin:0;padding:0;overflow:hidden;background:transparent;">

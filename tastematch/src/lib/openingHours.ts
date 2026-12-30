@@ -316,23 +316,25 @@ export function isOpenAtMealSlot(
 
   const todaySchedule = schedule.byDay[dayOfWeek];
   if (todaySchedule.is24Hours) return true;
-  if (todaySchedule.isClosed) return false;
-
-  for (const s of todaySchedule.slots) {
-    if (s.endMinutes > 1440) {
-      if (targetMinutes >= s.startMinutes) return true;
-    } else {
-      if (targetMinutes >= s.startMinutes && targetMinutes <= s.endMinutes) return true;
+  if (!todaySchedule.isClosed) {
+    for (const s of todaySchedule.slots) {
+      if (s.endMinutes > 1440) {
+        if (targetMinutes >= s.startMinutes) return true;
+      } else {
+        if (targetMinutes >= s.startMinutes && targetMinutes <= s.endMinutes) return true;
+      }
     }
   }
 
-  // Also check yesterday's spillover if morning slot
+  // Also check yesterday's overnight spillover
   const prevDay = getPreviousDay(dayOfWeek);
   const prevSchedule = schedule.byDay[prevDay];
-  for (const s of prevSchedule.slots) {
-    if (s.endMinutes > 1440) {
-      const spill = s.endMinutes - 1440;
-      if (targetMinutes <= spill) return true;
+  if (!prevSchedule.isClosed) {
+    for (const s of prevSchedule.slots) {
+      if (s.endMinutes > 1440) {
+        const spill = s.endMinutes - 1440;
+        if (targetMinutes <= spill) return true;
+      }
     }
   }
 

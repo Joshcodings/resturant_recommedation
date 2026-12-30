@@ -55,6 +55,16 @@ interface Props {
 
 export default function RestaurantMap({ restaurants, hoveredId, onPinHover, onPinHoverEnd, onPinClick }: Props) {
   const { isDataSaver } = useDataSaver();
+  const { theme } = useTheme();
+  const { formatDual } = useCurrency();
+  const markerRefs = useRef<Record<string, L.Marker>>({});
+
+  // Open popup on hovered pin
+  useEffect(() => {
+    if (isDataSaver || hoveredId === null) return;
+    const marker = markerRefs.current[hoveredId];
+    if (marker) marker.openPopup();
+  }, [isDataSaver, hoveredId]);
 
   if (isDataSaver) {
     return (
@@ -68,10 +78,6 @@ export default function RestaurantMap({ restaurants, hoveredId, onPinHover, onPi
     );
   }
 
-  const { theme } = useTheme();
-  const { formatDual } = useCurrency();
-  const markerRefs = useRef<Record<string, L.Marker>>({});
-
   const mapped = restaurants.filter(r => r.hasCoords);
 
   // Free high-performance basemap tiles without API keys or watermarks
@@ -84,13 +90,6 @@ export default function RestaurantMap({ restaurants, hoveredId, onPinHover, onPi
   const defaultCenter: [number, number] = mapped.length > 0
     ? [mapped[0].latitude, mapped[0].longitude]
     : [28.6, 77.2];
-
-  // Open popup on hovered pin
-  useEffect(() => {
-    if (hoveredId === null) return;
-    const marker = markerRefs.current[hoveredId];
-    if (marker) marker.openPopup();
-  }, [hoveredId]);
 
   return (
     <MapContainer

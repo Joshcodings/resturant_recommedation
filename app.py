@@ -2,12 +2,12 @@ import pandas as pd
 import streamlit as st
 import json
 import os
-import numpy as np
 
 st.set_page_config(page_title="TasteMatch — Data Science Demo", page_icon="🔬")
 
 st.caption("🔬 **Data Science Exploration Demo** — Exploratory Streamlit baseline model inspection. For the full production web app with offline maps, mobile WhatsApp ordering, and interactive search, visit [**TasteMatch Production**](https://tastematch.pages.dev).")
-st.title("TasteMatch — Recommendation Science Demo")
+st.title("🍽️ TasteMatch — Recommendation Science Demo")
+st.caption("Built on Zomato (historical snapshot, ~90% Delhi NCR) and OpenStreetMap (Nigeria) datasets.")
 
 @st.cache_data
 def load():
@@ -78,9 +78,9 @@ def recommend(country, city, price_range=None, cuisines=None,
         # Add completeness bonus if data_source is OpenStreetMap
         if "data_source" in pool.columns:
             # simple completeness check for OSM
-            pool["score"] += pool["phone"].notna().astype(int) * 0.1
-            pool["score"] += pool["opening_hours"].notna().astype(int) * 0.1
-            pool["score"] += pool["website"].notna().astype(int) * 0.1
+            for col in ("phone", "opening_hours", "website"):
+                if col in pool.columns:
+                    pool["score"] += pool[col].notna().astype(int) * 0.1
 
     stages = [
         ("Exact price range, cuisine required", 0, True),
@@ -110,14 +110,11 @@ def recommend(country, city, price_range=None, cuisines=None,
         
     return sub.head(top_n), label
 
-st.title("🍽️ Restaurant Recommender")
-st.caption("Built on a Zomato dataset. It is an older snapshot, about 90% from the Delhi region, "
-           "so some restaurants may have closed.")
+countries = sorted(reco["country"].dropna().unique())
+default_country_idx = countries.index("India") if "India" in countries else 0
+country = st.sidebar.selectbox("Country", countries, index=default_country_idx)
 
-countries = sorted(reco["country"].unique())
-country = st.sidebar.selectbox("Country", countries, index=countries.index("India"))
-
-cities = sorted(reco.loc[reco["country"] == country, "city"].unique())
+cities = sorted(reco.loc[reco["country"] == country, "city"].dropna().unique())
 city = st.sidebar.selectbox("City", cities)
 
 in_city = reco[(reco["country"] == country) & (reco["city"] == city)]
@@ -144,7 +141,9 @@ if st.sidebar.button("Recommend", type="primary"):
         (st.info if note.startswith("Relaxed") else st.success)(note)
         for _, r in res.iterrows():
             st.subheader(r["restaurant_name"])
-            st.write(f"📍 {r.get('locality', r['city'])}  ·  🍴 {r['cuisines']}")
+            loc_txt = r.get("locality") if pd.notna(r.get("locality")) and r.get("locality") else r["city"]
+            cuisines_txt = r.get("cuisines") if pd.notna(r.get("cuisines")) and r.get("cuisines") else "Unspecified"
+            st.write(f"📍 {loc_txt}  ·  🍴 {cuisines_txt}")
             
             c1, c2, c3, c4 = st.columns(4)
             
@@ -169,7 +168,9 @@ if st.sidebar.button("Recommend", type="primary"):
                        
             ds = r.get("data_source")
             if pd.notna(ds) and ds == "OpenStreetMap":
-                st.caption(f"OSM Location | {r.get('place_type', '').replace('_', ' ').title()}")
+                pt = r.get("place_type")
+                pt_txt = str(pt).replace("_", " ").title() if pd.notna(pt) and pt else "Restaurant"
+                st.caption(f"OSM Location | {pt_txt}")
             st.divider()
 else:
     st.write("Choose your preferences in the sidebar, then press **Recommend**.")

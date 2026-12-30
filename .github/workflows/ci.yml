@@ -33,17 +33,19 @@ jobs:
         working-directory: tastematch
         run: npm ci
 
-      - name: TypeScript Typecheck (tsc -b)
+      - name: Lint with Oxlint
         working-directory: tastematch
-        run: npx tsc -b
+        run: npm run lint
 
-      - name: Run Vitest Suite (193 tests)
-        working-directory: tastematch
-        run: npx vitest run
-
-      - name: Build Web Application
+      - name: Build & Prerender Web Application
         working-directory: tastematch
         run: npm run build
 
-      - name: Validate Datasets & Architecture
-        run: python scripts/validate_datasets.py
+      - name: Run Vitest Suite
+        working-directory: tastematch
+        run: npx vitest run
+
+      - name: Validate Datasets & Sync
+        run: |
+          python scripts/validate_datasets.py
+          python scripts/check_data_sync.py

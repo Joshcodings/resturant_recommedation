@@ -7,26 +7,37 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
+function readInitialInstallState(): { prompt: BeforeInstallPromptEvent | null; shouldShow: boolean; visits: number } {
+  if (typeof window === 'undefined') return { prompt: null, shouldShow: false, visits: 0 };
+  try {
+    const sessionLogged = sessionStorage.getItem('tm_session_logged');
+    let visits = parseInt(localStorage.getItem('tm_visit_count') || '0', 10);
+    if (!sessionLogged) {
+      sessionStorage.setItem('tm_session_logged', '1');
+      visits += 1;
+      localStorage.setItem('tm_visit_count', String(visits));
+    }
+    const dismissed = sessionStorage.getItem('tm_install_dismissed');
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
+    const preCaptured = (window as unknown as { __tmDeferredPrompt?: BeforeInstallPromptEvent }).__tmDeferredPrompt || null;
+    const shouldShow = Boolean(visits >= 2 && !dismissed && !isStandalone && preCaptured);
+    return { prompt: preCaptured, shouldShow, visits };
+  } catch {
+    return { prompt: null, shouldShow: false, visits: 0 };
+  }
+}
+
 export default function InstallPromptBanner() {
-  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [showBanner, setShowBanner] = useState(false);
+  const [initial] = useState(readInitialInstallState);
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(initial.prompt);
+  const [showBanner, setShowBanner] = useState(initial.shouldShow);
 
   useEffect(() => {
-    // 1. Increment visit count once per browser session
     try {
-      const sessionLogged = sessionStorage.getItem('tm_session_logged');
-      let visits = parseInt(localStorage.getItem('tm_visit_count') || '0', 10);
-      if (!sessionLogged) {
-        sessionStorage.setItem('tm_session_logged', '1');
-        visits += 1;
-        localStorage.setItem('tm_visit_count', String(visits));
-      }
-
-      // Check if user previously dismissed or already installed
       const dismissed = sessionStorage.getItem('tm_install_dismissed');
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
+      const visits = initial.visits;
 
-      // 2. Capture install prompt event
       const handler = (e: Event) => {
         e.preventDefault();
         const promptEvent = e as BeforeInstallPromptEvent;
@@ -37,20 +48,13 @@ export default function InstallPromptBanner() {
       };
 
       window.addEventListener('beforeinstallprompt', handler);
-
-      // If already captured and visits >= 2
-      if (visits >= 2 && !dismissed && !isStandalone && (window as unknown as { __tmDeferredPrompt?: BeforeInstallPromptEvent }).__tmDeferredPrompt) {
-        setDeferredPrompt((window as unknown as { __tmDeferredPrompt?: BeforeInstallPromptEvent }).__tmDeferredPrompt || null);
-        setShowBanner(true);
-      }
-
       return () => {
         window.removeEventListener('beforeinstallprompt', handler);
       };
     } catch {
       // Graceful fallback in environments without localStorage
     }
-  }, []);
+  }, [initial.visits]);
 
   if (!showBanner || !deferredPrompt) return null;
 

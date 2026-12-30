@@ -13,9 +13,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, '..');
 const distDir = path.resolve(rootDir, 'dist');
-let dataFilePath = path.resolve(rootDir, '../data/processed/restaurants_ng_full.json');
+let dataFilePath = path.resolve(rootDir, 'public/data/restaurants_ng.json');
 if (!fs.existsSync(dataFilePath)) {
-  dataFilePath = path.resolve(rootDir, 'public/data/restaurants_ng.json');
+  dataFilePath = path.resolve(rootDir, '../data/processed/restaurants_ng_full.json');
 }
 
 const BASE_URL = 'https://tastematch.pages.dev';
@@ -154,15 +154,30 @@ async function prerender() {
     }
   }
 
+  const cityCounts = {};
+  for (const r of restaurants) {
+    cityCounts[r.city] = (cityCounts[r.city] || 0) + 1;
+  }
+  const totalCitiesCount = Object.keys(cityCounts).length;
+  const totalPlacesFormatted = restaurants.length.toLocaleString('en-US');
+
+  // Strip homepage-level OG/Twitter/canonical tags so prerendered pages never emit duplicate meta tags
+  function stripPageMetaTags(html) {
+    return html
+      .replace(/\s*<link rel="canonical"[^>]*>\s*/g, '\n')
+      .replace(/\s*<meta property="og:[^"]*"[^>]*>\s*/g, '\n')
+      .replace(/\s*<meta name="twitter:[^"]*"[^>]*>\s*/g, '\n');
+  }
+
   // 1. Home Page OG Image & Pre-render
   console.log('Generating Home page OG assets...');
   const homeOgSvg = generateOgSvg({
     title: 'TasteMatch Nigeria & Worldwide',
-    subtitle: '1,263 verified restaurant listings across 58 cities in Nigeria',
+    subtitle: `${totalPlacesFormatted} verified restaurant listings across ${totalCitiesCount} cities in Nigeria`,
     tag: 'OPEN RESTAURANT DIRECTORY',
     details: [
-      { label: 'Coverage', value: '58 Cities in Nigeria' },
-      { label: 'Verified Listings', value: '1,263 Places' },
+      { label: 'Coverage', value: `${totalCitiesCount} Cities in Nigeria` },
+      { label: 'Verified Listings', value: `${totalPlacesFormatted} Places` },
       { label: 'Data Source', value: 'OpenStreetMap' }
     ]
   });
@@ -174,13 +189,10 @@ async function prerender() {
   urlsForSitemap.push({ loc: `${BASE_URL}/`, priority: '1.0', changefreq: 'daily' });
 
   // 2. City Pages (Cities with >= 25 places)
-  const cityCounts = {};
-  for (const r of restaurants) {
-    cityCounts[r.city] = (cityCounts[r.city] || 0) + 1;
-  }
   const bigCities = Object.entries(cityCounts)
-    .filter(([_, count]) => count >= 25)
+    .filter(([, count]) => count >= 25)
     .sort((a, b) => b[1] - a[1]);
+  const bigCitySlugSet = new Set(bigCities.map(([name]) => slugify(name)));
 
   console.log(`Generating ${bigCities.length} City pages (>= 25 places)...`);
   for (const [cityName, count] of bigCities) {
@@ -217,10 +229,9 @@ async function prerender() {
       url: cityCanonical,
     };
 
-    let cityHtml = baseHtml
+    let cityHtml = stripPageMetaTags(baseHtml)
       .replace(/<title>.*?<\/title>/, `<title>${escapeHtml(cityTitle)}</title>`)
       .replace(/<meta name="description" content=".*?" \/>/, `<meta name="description" content="${escapeHtml(cityDesc)}" />`)
-      .replace(/<link rel="canonical".*?>/g, '')
       .replace(/<\/head>/, `  <link rel="canonical" href="${cityCanonical}" />\n  <meta property="og:title" content="${escapeHtml(cityTitle)}" />\n  <meta property="og:description" content="${escapeHtml(cityDesc)}" />\n  <meta property="og:url" content="${cityCanonical}" />\n  <meta property="og:image" content="${cityOgImageUrl}" />\n  <meta property="og:type" content="website" />\n  <meta name="twitter:card" content="summary_large_image" />\n  <meta name="twitter:title" content="${escapeHtml(cityTitle)}" />\n  <meta name="twitter:description" content="${escapeHtml(cityDesc)}" />\n  <meta name="twitter:image" content="${cityOgImageUrl}" />\n  <script type="application/ld+json">${JSON.stringify(cityJsonLd)}</script>\n</head>`)
       .replace(/<div id="root"><\/div>/, `<div id="root"><noscript><div style="padding:24px;font-family:sans-serif;"><h1>${escapeHtml(cityTitle)}</h1><p>${escapeHtml(cityDesc)}</p><p>JavaScript is required to use full search and interactive map features.</p></div></noscript></div>`);
 
@@ -247,7 +258,7 @@ async function prerender() {
   }
 
   const bigCityCuisines = Object.entries(cityCuisineMap)
-    .filter(([_, count]) => count >= 3)
+    .filter(([, count]) => count >= 3)
     .sort((a, b) => b[1] - a[1]);
 
   console.log(`Generating ${bigCityCuisines.length} City + Cuisine pages (>= 3 tagged places)...`);
@@ -287,10 +298,9 @@ async function prerender() {
       url: cuisineCanonical,
     };
 
-    let cuisineHtml = baseHtml
+    let cuisineHtml = stripPageMetaTags(baseHtml)
       .replace(/<title>.*?<\/title>/, `<title>${escapeHtml(cuisineTitle)}</title>`)
       .replace(/<meta name="description" content=".*?" \/>/, `<meta name="description" content="${escapeHtml(cuisineDesc)}" />`)
-      .replace(/<link rel="canonical".*?>/g, '')
       .replace(/<\/head>/, `  <link rel="canonical" href="${cuisineCanonical}" />\n  <meta property="og:title" content="${escapeHtml(cuisineTitle)}" />\n  <meta property="og:description" content="${escapeHtml(cuisineDesc)}" />\n  <meta property="og:url" content="${cuisineCanonical}" />\n  <meta property="og:image" content="${cuisineOgImageUrl}" />\n  <meta property="og:type" content="website" />\n  <meta name="twitter:card" content="summary_large_image" />\n  <meta name="twitter:title" content="${escapeHtml(cuisineTitle)}" />\n  <meta name="twitter:description" content="${escapeHtml(cuisineDesc)}" />\n  <meta name="twitter:image" content="${cuisineOgImageUrl}" />\n  <script type="application/ld+json">${JSON.stringify(cuisineJsonLd)}</script>\n</head>`)
       .replace(/<div id="root"><\/div>/, `<div id="root"><noscript><div style="padding:24px;font-family:sans-serif;"><h1>${escapeHtml(cuisineTitle)}</h1><p>${escapeHtml(cuisineDesc)}</p></div></noscript></div>`);
 
@@ -341,8 +351,10 @@ async function prerender() {
     });
     fs.writeFileSync(path.join(ogPlacesDir, `${placeSlug}.svg`), placeOgSvg);
 
-    // Also render sample PNGs (for first 10 places and fallback to city PNG)
-    let placeOgImageUrl = `${BASE_URL}/og/cities/${citySlug}.png`;
+    // Also render sample PNGs (for first 10 places, fallback to city PNG if generated else default OG PNG)
+    let placeOgImageUrl = bigCitySlugSet.has(citySlug)
+      ? `${BASE_URL}/og/cities/${citySlug}.png`
+      : `${BASE_URL}/og-default.png`;
     if (i < 10) {
       const placePng = await renderPngFromSvg(placeOgSvg);
       if (placePng) {
@@ -407,10 +419,9 @@ async function prerender() {
       </noscript>
     `;
 
-    let placeHtml = baseHtml
+    let placeHtml = stripPageMetaTags(baseHtml)
       .replace(/<title>.*?<\/title>/, `<title>${escapeHtml(placeTitle)}</title>`)
       .replace(/<meta name="description" content=".*?" \/>/, `<meta name="description" content="${escapeHtml(placeDesc)}" />`)
-      .replace(/<link rel="canonical".*?>/g, '')
       .replace(/<\/head>/, headInjections)
       .replace(/<div id="root"><\/div>/, `<div id="root">${placeFallbackContent}</div>`);
 

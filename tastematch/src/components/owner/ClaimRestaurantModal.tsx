@@ -44,6 +44,22 @@ export default function ClaimRestaurantModal({
   restaurant,
   onSuccess,
 }: Props) {
+  if (!open) return null;
+  return (
+    <ClaimRestaurantModalInner
+      key={restaurant?.uid ?? 'new'}
+      onClose={onClose}
+      restaurant={restaurant}
+      onSuccess={onSuccess}
+    />
+  );
+}
+
+function ClaimRestaurantModalInner({
+  onClose,
+  restaurant,
+  onSuccess,
+}: Omit<Props, 'open'>) {
   const { addStagedOwner } = useOwner();
 
   const [restaurantName, setRestaurantName] = useState(restaurant?.restaurant_name || '');
@@ -64,8 +80,6 @@ export default function ClaimRestaurantModal({
 
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successStaged, setSuccessStaged] = useState(false);
-
-  if (!open) return null;
 
   const buildClaimObject = (): OwnerClaimInput | null => {
     setErrorMsg(null);

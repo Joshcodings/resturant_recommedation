@@ -39,7 +39,7 @@ function startServer(port = 4173) {
         const content = fs.readFileSync(filePath);
         res.writeHead(200, { 'Content-Type': contentType });
         res.end(content);
-      } catch (e) {
+      } catch {
         res.writeHead(404);
         res.end();
       }

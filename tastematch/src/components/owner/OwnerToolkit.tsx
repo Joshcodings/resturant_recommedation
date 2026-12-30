@@ -19,6 +19,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { generateWhatsAppOrderUrl, generateStatusShareText } from '@/lib/ownerValidation';
+import { getPlaceSlug } from '@/lib/routes';
 import { downloadQrPosterPdf } from '@/lib/pdfPoster';
 import { trackEvent } from '@/lib/analytics';
 import type { OwnerProfile } from '@/types/owner';
@@ -44,7 +45,7 @@ export default function OwnerToolkit({
     ? generateWhatsAppOrderUrl(orderPhone, restaurant.restaurant_name)
     : null;
 
-  const placeSlug = `${restaurant.restaurant_name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${restaurant.uid.replace(/[^a-z0-9]+/g, '-')}`;
+  const placeSlug = getPlaceSlug(restaurant);
   const statusShareText = generateStatusShareText(restaurant.restaurant_name, placeSlug);
 
   const handleCopyStatus = async () => {

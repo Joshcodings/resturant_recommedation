@@ -117,7 +117,7 @@ const STAGE_ARCHETYPES = [
     icon: '🌙',
     matches: (r: RestaurantParsed) => {
       const p = (r.place_type || '').toLowerCase();
-      return p.includes('bar') || p.includes('pub') || p.includes('cafe') || true;
+      return p.includes('bar') || p.includes('pub') || p.includes('cafe');
     },
   },
 ];

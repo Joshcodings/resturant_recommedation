@@ -37,6 +37,25 @@ function normalizeText(text: string): string {
     .trim();
 }
 
+const COUNTRY_NAME_TO_CODE: Record<string, string> = {
+  Australia: 'AU',
+  Brazil: 'BR',
+  Canada: 'CA',
+  India: 'IN',
+  Indonesia: 'ID',
+  'New Zealand': 'NZ',
+  Nigeria: 'NG',
+  Philippines: 'PH',
+  Qatar: 'QA',
+  Singapore: 'SG',
+  'South Africa': 'ZA',
+  'Sri Lanka': 'LK',
+  Turkey: 'TR',
+  UAE: 'AE',
+  UK: 'UK',
+  USA: 'US',
+};
+
 const COMMON_ISO_CODES = [
   'NG', 'IN', 'US', 'GB', 'AE', 'ZA', 'BR', 'CA', 'AU', 'NZ', 'SG', 'PH', 'ID', 'QA', 'LK', 'TR',
   'GH', 'KE', 'EG', 'FR', 'DE', 'IT', 'ES', 'JP', 'MX', 'NL', 'SE', 'CH', 'RW', 'UG', 'SN', 'CI', 'TZ', 'ET'
@@ -255,7 +274,7 @@ export default function SearchBar({
 
   const handleNearMe = async () => {
     trackEvent({ type: 'near_me_click' });
-    const code = selectedCountry === 'Nigeria' ? 'NG' : (selectedCountry === 'India' ? 'IN' : 'NG');
+    const code = COUNTRY_NAME_TO_CODE[selectedCountry] || 'NG';
     await requestGpsLocation(code, (nearestCity) => {
       onCityChange(nearestCity);
     });

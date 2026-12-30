@@ -69,8 +69,17 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    loadRates(false);
-  }, [loadRates]);
+    let cancelled = false;
+    fetchLiveRates(false).then(result => {
+      if (!cancelled) {
+        setRatesState(result);
+        setLoading(false);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const setSelectedCurrency = useCallback((code: string) => {
     const upper = code.trim().toUpperCase();

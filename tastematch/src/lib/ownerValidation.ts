@@ -24,7 +24,7 @@ export function validateNigerian234Phone(rawPhone: string | null | undefined): P
   }
 
   // Strip all non-digit characters except leading plus
-  let cleaned = rawPhone.trim().replace(/[\s\-\(\)\.]/g, '');
+  let cleaned = rawPhone.trim().replace(/[\s\-().]/g, '');
   if (cleaned.startsWith('+')) {
     cleaned = cleaned.substring(1);
   }
@@ -137,25 +137,25 @@ export function generateOwnerClaimGitHubIssueUrl(claim: OwnerClaimInput): string
     `### City & Locality`,
     `${claim.locality ? `${claim.locality}, ` : ''}${claim.city}`,
     ``,
-    `### Owner / Manager Name`,
+    `### Owner / Manager Full Name`,
     claim.ownerName,
     ``,
-    `### Owner WhatsApp Phone (234 Format)`,
+    `### Owner WhatsApp Phone Number (234 Format)`,
     claim.whatsappPhone,
     ``,
     `### Opening Hours`,
     claim.openingHours || 'Not specified',
     ``,
-    `### Cuisines`,
+    `### Cuisines / Specialties`,
     claim.cuisines?.join(', ') || 'Not specified',
     ``,
     `### Menu Link or Photo URL`,
     claim.menuUrl || 'None',
     ``,
-    `### Delivery Available`,
-    claim.delivery ? 'Yes' : 'No',
+    `### Do you offer delivery?`,
+    claim.delivery ? 'Yes (in-house or rider dispatch)' : 'No (dine-in / pickup only)',
     ``,
-    `### Proof of Ownership (Social Link or Signboard Photo)`,
+    `### Proof of Ownership / Business Link`,
     claim.proofUrl,
     ``,
     `### Declaration`,

@@ -41,17 +41,19 @@ export async function loadRestaurants(): Promise<RestaurantParsed[]> {
   
   // 1. Load original Zomato data
   const baseUrl = import.meta.env.BASE_URL;
+  const loadedFiles = new Set<string>(['restaurants.json']);
   const res = await fetch(`${baseUrl}data/restaurants.json`);
   if (!res.ok) throw new Error(`Failed to load restaurants.json: ${res.status}`);
   const raw: Restaurant[] = await res.json();
   
-  // 2. Discover extra datasets via manifest
+  // 2. Discover extra datasets via manifest (skipping already-loaded files)
   try {
     const manifestRes = await fetch(`${baseUrl}data/manifest.json`);
     if (manifestRes.ok) {
       const manifest = await manifestRes.json();
       for (const entry of manifest) {
-        if (entry.file) {
+        if (entry.file && !loadedFiles.has(entry.file)) {
+          loadedFiles.add(entry.file);
           try {
             const extraRes = await fetch(`${baseUrl}data/${entry.file}`);
             if (extraRes.ok) {
@@ -67,10 +69,20 @@ export async function loadRestaurants(): Promise<RestaurantParsed[]> {
       }
     }
   } catch (err) {
-    console.warn('No valid manifest.json found, or failed to parse. Proceeding with base data only.');
+    console.warn('No valid manifest.json found, or failed to parse. Proceeding with base data only.', err);
   }
 
-  _data = parseRestaurants(raw);
+  // Deduplicate by derived UID so overlapping datasets never double-count records
+  const parsed = parseRestaurants(raw);
+  const seenUids = new Set<string>();
+  const deduped: RestaurantParsed[] = [];
+  for (const item of parsed) {
+    if (!seenUids.has(item.uid)) {
+      seenUids.add(item.uid);
+      deduped.push(item);
+    }
+  }
+  _data = deduped;
   return _data;
 }
 

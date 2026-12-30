@@ -140,11 +140,6 @@ async function run() {
 
   // Test Case B: Orlando (price 4, Italian) -> expect relaxation notice & limited data
   console.log('Test case: Orlando');
-  await page.evaluate(() => {
-    // Switch to USA / Orlando
-    const selects = Array.from(document.querySelectorAll('select'));
-    // Or trigger city click
-  });
 
   console.log('All screenshots captured successfully!');
   await browser.close();

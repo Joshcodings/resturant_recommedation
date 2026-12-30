@@ -28,8 +28,8 @@ if hasattr(sys.stderr, "reconfigure"):
 REPO_ROOT = Path(__file__).resolve().parent.parent
 ZOMATO_PATH = REPO_ROOT / "tastematch" / "public" / "data" / "restaurants.json"
 NG_PATH = REPO_ROOT / "data" / "processed" / "restaurants_ng_full.json"
-COUNTRIES_PATH = REPO_ROOT / "data" / "out" / "countries.json"
-SHARDS_DIR = REPO_ROOT / "data" / "out" / "shards"
+PUBLIC_SHARDS_DIR = REPO_ROOT / "tastematch" / "public" / "data" / "shards"
+OUT_SHARDS_DIR = REPO_ROOT / "data" / "out" / "shards"
 
 MAX_SHARD_BYTES = 8 * 1024 * 1024  # 8 MB raw
 
@@ -110,16 +110,27 @@ def main() -> None:
                 errors.append(f"Coordinates outside Nigeria bounds: lat={lat}, lon={lon} for {name}")
 
     # 5. Shard size cap validation (<= 8 MB raw)
-    if not SHARDS_DIR.exists():
-        errors.append(f"Shards directory missing: {SHARDS_DIR}")
+    # Validate committed public shards (always present in CI) and also data/out/shards if generated locally
+    shard_count = 0
+    if not PUBLIC_SHARDS_DIR.exists():
+        errors.append(f"Shards directory missing: {PUBLIC_SHARDS_DIR}")
     else:
-        shard_count = 0
-        for shard_file in SHARDS_DIR.glob("**/*.json"):
+        for shard_file in PUBLIC_SHARDS_DIR.glob("**/*.json"):
             shard_count += 1
             size = shard_file.stat().st_size
             if size > MAX_SHARD_BYTES:
                 errors.append(f"Shard exceeds 8 MB cap: {shard_file.name} ({size / (1024*1024):.2f} MB)")
-        print(f"Verified {shard_count} shard files (all <= 8 MB cap)")
+        print(f"Verified {shard_count} shard files in tastematch/public/data/shards (all <= 8 MB cap)")
+
+    if OUT_SHARDS_DIR.exists():
+        out_count = 0
+        for shard_file in OUT_SHARDS_DIR.glob("**/*.json"):
+            out_count += 1
+            size = shard_file.stat().st_size
+            if size > MAX_SHARD_BYTES:
+                errors.append(f"Local out shard exceeds 8 MB cap: {shard_file.name} ({size / (1024*1024):.2f} MB)")
+        if out_count != shard_count:
+            errors.append(f"Shard count mismatch: data/out/shards has {out_count}, tastematch/public/data/shards has {shard_count}")
 
     # 6. Structured Coverage in Nigeria OSM
     with_cuisine = sum(1 for r in ng_records if r.get("cuisines") and r.get("cuisines") != "Unspecified")

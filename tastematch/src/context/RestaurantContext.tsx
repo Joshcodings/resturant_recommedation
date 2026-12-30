@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState, useMemo } from 'react';
+import React, { createContext, useContext, useEffect, useState, useMemo, useRef, useCallback } from 'react';
 import { loadRestaurants, buildCountryCityIndex, getCityCuisines, getCityCount } from '@/lib/dataLoader';
 import { buildVocabulary } from '@/lib/similarity';
 import { computeCityCapabilities } from '@/lib/capabilities';
@@ -46,16 +46,23 @@ export function RestaurantProvider({ children }: { children: React.ReactNode }) 
   const getCuisines = (city: string) => getCityCuisines(data, city);
   const getCount    = (city: string) => getCityCount(data, city);
 
-  // Memoize capabilities per city so we don't recalculate on every render
-  const capsCache = useMemo(() => new Map<string, CityCapabilities>(), [data]);
+  // Cache capabilities per city, reset whenever `data` reference changes
+  const capsCacheRef = useRef<{ data: RestaurantParsed[]; map: Map<string, CityCapabilities> }>({
+    data: [],
+    map: new Map(),
+  });
 
-  const getCityCapabilities = (city: string) => {
-    if (capsCache.has(city)) return capsCache.get(city)!;
+  const getCityCapabilities = useCallback((city: string) => {
+    if (capsCacheRef.current.data !== data) {
+      capsCacheRef.current = { data, map: new Map() };
+    }
+    const existing = capsCacheRef.current.map.get(city);
+    if (existing) return existing;
     const cityData = data.filter(r => r.city === city);
     const caps = computeCityCapabilities(cityData);
-    capsCache.set(city, caps);
+    capsCacheRef.current.map.set(city, caps);
     return caps;
-  };
+  }, [data]);
 
   return (
     <Ctx.Provider value={{ data, loading, error, countryCityIndex, vocabulary, getCuisines, getCount, getCityCapabilities }}>
