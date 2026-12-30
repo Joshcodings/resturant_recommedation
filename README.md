@@ -2,7 +2,7 @@
 title: TasteMatch Restaurant Recommender
 emoji: 🍽️
 colorFrom: yellow
-colorTo: green
+colorTo: green.
 sdk: streamlit
 sdk_version: "1.35.0"
 app_file: app.py
@@ -21,8 +21,8 @@ pinned: false
 ## 🌟 Overview & Architectures
 
 This repository contains two distinct implementations:
-1. **TasteMatch Production Web App (`tastematch/`)**: Full-featured React + TypeScript + Tailwind static web platform with offline ML interpretability, OpenStreetMap maps, multi-currency conversion, local Nigerian features (dish search, payment tags, meal clock, generator/AC badges, food run planner, Owambe crawl planner, community additions, state capital switcher, compare mode, multilingual Pidgin/Yoruba/Igbo/Hausa drafts), and mobile-first responsiveness. Live at [https://tastematch.pages.dev](https://tastematch.pages.dev).
-2. **Data Science Demo (`app.py`)**: Python Streamlit exploration dashboard hosted on Hugging Face Spaces for exploratory data analysis, feature experimentation, and baseline inspection. Clearly separate from the production client web platform.
+1. TasteMatch Production Web App (`tastematch/`)**: Full-featured React + TypeScript + Tailwind static web platform with offline ML interpretability, OpenStreetMap maps, multi-currency conversion, local Nigerian features (dish search, payment tags, meal clock, generator/AC badges, food run planner, Owambe crawl planner, community additions, state capital switcher, compare mode, multilingual Pidgin/Yoruba/Igbo/Hausa drafts), and mobile-first responsiveness. Live at [https://tastematch.pages.dev](https://tastematch.pages.dev).
+2. Data Science Demo (`app.py`)**: Python Streamlit exploration dashboard hosted on Hugging Face Spaces for exploratory data analysis, feature experimentation, and baseline inspection. Clearly separate from the production client web platform.
 
 ---
 
