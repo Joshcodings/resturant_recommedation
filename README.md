@@ -40,7 +40,7 @@ All numbers below are verified dynamically via `scripts/validate_datasets.py` an
 - **Shards**: **187 static JSON shards** (all files $\le 8$ MB cap).
 - **UID Uniqueness**: 11,310 universal UIDs with 0 collisions.
 - **Automated Test Pass Rate**: **24 test suites, 193 tests passed, 0 failures** (100% passing rate including Acceptance Tests T1–T22, Phase 1 SEO/prerendering, Phase 2 Owner Toolkit, Phase 3 Overture Deduplication, and Phase 4 A13 Privacy Analytics).
-- **Prerendering & SEO**: **4,086 static HTML pages**, `sitemap.xml` (882.7 KB), and `robots.txt` generated at build time.
+- Prerendering & SEO**: **4,086 static HTML pages, `sitemap.xml` (882.7 KB), and `robots.txt` generated at build time.
 - **Production Build**: Clean exit code 0 (`tsc -b && vite build`).
 
 ---
