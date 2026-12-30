@@ -183,7 +183,7 @@ export default function SearchBar({
   const cityDropdownRef = useRef<HTMLDivElement>(null);
   const cuisineDropdownRef = useRef<HTMLDivElement>(null);
 
-  // Close dropdowns on outside click
+  // Close dropdowns on outside click or Escape key
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       if (cityDropdownRef.current && !cityDropdownRef.current.contains(e.target as Node)) {
@@ -193,8 +193,18 @@ export default function SearchBar({
         setIsCuisineOpen(false);
       }
     }
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setIsCityOpen(false);
+        setIsCuisineOpen(false);
+      }
+    }
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, []);
 
   // Intl.DisplayNames for country resolution
@@ -282,11 +292,11 @@ export default function SearchBar({
 
   return (
     <div
-      className="search-bar-grid"
+      className="search-bar-grid tm-search-shell"
       style={{
         background: 'var(--surface)',
         border: '1px solid var(--border)',
-        borderRadius: 12,
+        borderRadius: 14,
         backgroundColor: 'var(--border)',
         overflow: 'visible',
         position: 'relative',
@@ -306,12 +316,20 @@ export default function SearchBar({
         <div style={{ fontSize: 11, color: 'var(--text-muted)', fontFamily: 'Inter, sans-serif', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
           Location
         </div>
-        <div
+        <button
+          type="button"
+          aria-expanded={isCityOpen}
+          aria-haspopup="dialog"
           onClick={() => {
             setIsCityOpen(!isCityOpen);
             setActiveTab('city');
           }}
           style={{
+            width: '100%',
+            background: 'transparent',
+            border: 'none',
+            padding: 0,
+            textAlign: 'left',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
@@ -328,21 +346,21 @@ export default function SearchBar({
             </span>
           </div>
           <ChevronDown size={16} strokeWidth={1.5} color="var(--text-muted)" />
-        </div>
+        </button>
 
         {/* Location Dropdown Menu */}
         {isCityOpen && (
           <div
+            className="tm-popover"
             style={{
               position: 'absolute',
-              top: 'calc(100% + 8px)',
+              top: 'calc(100% + 10px)',
               left: 0,
-              width: 320,
+              width: 328,
               background: 'var(--surface-2)',
-              border: '1px solid var(--border)',
-              borderRadius: 8,
-              padding: 12,
-              boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
+              border: '1px solid var(--border-hover)',
+              borderRadius: 12,
+              padding: 14,
               zIndex: 50,
             }}
           >
@@ -866,14 +884,15 @@ export default function SearchBar({
               <button
                 key={opt.label}
                 type="button"
+                className={`tm-pill${isActive ? ' is-active' : ''}`}
                 onClick={() => onPriceChange(opt.value)}
                 title={opt.tooltip}
                 aria-label={opt.tooltip}
                 style={{
                   flex: '1 1 auto',
                   height: 32,
-                  padding: '0 8px',
-                  borderRadius: 6,
+                  padding: '0 9px',
+                  borderRadius: 8,
                   border: isActive ? '1px solid var(--accent)' : '1px solid var(--border)',
                   background: isActive ? 'var(--accent)' : 'var(--surface-2)',
                   color: isActive ? 'var(--accent-ink)' : 'var(--text)',
@@ -906,9 +925,17 @@ export default function SearchBar({
         <div style={{ fontSize: 11, color: 'var(--text-muted)', fontFamily: 'Inter, sans-serif', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
           Cuisines ({selectedCuisines.length})
         </div>
-        <div
+        <button
+          type="button"
+          aria-expanded={isCuisineOpen}
+          aria-haspopup="dialog"
           onClick={() => setIsCuisineOpen(!isCuisineOpen)}
           style={{
+            width: '100%',
+            background: 'transparent',
+            border: 'none',
+            padding: 0,
+            textAlign: 'left',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
@@ -922,21 +949,21 @@ export default function SearchBar({
             </span>
           </div>
           <ChevronDown size={16} strokeWidth={1.5} color="var(--text-muted)" />
-        </div>
+        </button>
 
         {/* Cuisine Popover */}
         {isCuisineOpen && (
           <div
+            className="tm-popover"
             style={{
               position: 'absolute',
-              top: 'calc(100% + 8px)',
+              top: 'calc(100% + 10px)',
               left: 0,
-              width: 320,
+              width: 328,
               background: 'var(--surface-2)',
-              border: '1px solid var(--border)',
-              borderRadius: 8,
-              padding: 12,
-              boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
+              border: '1px solid var(--border-hover)',
+              borderRadius: 12,
+              padding: 14,
               zIndex: 50,
             }}
           >
@@ -1029,16 +1056,16 @@ export default function SearchBar({
             });
             onFind();
           }}
-          className="search-bar-find-btn"
+          className="search-bar-find-btn tm-btn-primary"
           style={{
             height: 44,
-            padding: '0 24px',
+            padding: '0 26px',
             background: 'var(--accent)',
             color: 'var(--accent-ink)',
             border: 'none',
-            borderRadius: 8,
+            borderRadius: 10,
             fontFamily: "'Space Grotesk', system-ui, sans-serif",
-            fontWeight: 600,
+            fontWeight: 700,
             fontSize: 15,
             cursor: 'pointer',
             display: 'flex',

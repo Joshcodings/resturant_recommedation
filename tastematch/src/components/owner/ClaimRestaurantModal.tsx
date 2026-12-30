@@ -173,10 +173,11 @@ function ClaimRestaurantModalInner({
 
   return (
     <div
+      className="tm-modal-overlay"
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.75)',
+        backgroundColor: 'rgba(5, 6, 10, 0.68)',
         zIndex: 1000,
         display: 'flex',
         alignItems: 'center',
@@ -186,6 +187,7 @@ function ClaimRestaurantModalInner({
       onClick={onClose}
     >
       <div
+        className="tm-modal-card"
         style={{
           backgroundColor: 'var(--surface)',
           border: '1px solid var(--border)',
@@ -198,7 +200,6 @@ function ClaimRestaurantModalInner({
           display: 'flex',
           flexDirection: 'column',
           gap: 16,
-          boxShadow: '0 20px 40px rgba(0,0,0,0.5)',
         }}
         onClick={(e) => e.stopPropagation()}
       >

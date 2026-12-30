@@ -38,6 +38,7 @@ import {
   Info,
   Map,
   ChevronDown,
+  ChevronUp,
   CheckCircle2,
   Search,
   Building2,
@@ -47,11 +48,13 @@ import {
   Zap,
   MapPin,
   UtensilsCrossed,
+  SlidersHorizontal,
+  RotateCcw,
 } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 
 export default function DiscoverView() {
-  const { data, loading, countryCityIndex, getCityCapabilities, getCuisines } = useRestaurants();
+  const { data, loading, error, retry, countryCityIndex, getCityCapabilities, getCuisines } = useRestaurants();
   const { location } = useLocationContext();
   const { t } = useLanguage();
   const { citySlug, cuisineSlug, placeSlug } = useParams<{ citySlug?: string; cuisineSlug?: string; placeSlug?: string }>();
@@ -62,6 +65,7 @@ export default function DiscoverView() {
   const [isAddPlaceOpen, setIsAddPlaceOpen] = useState(false);
   const [isCapitalsOpen, setIsCapitalsOpen] = useState(false);
   const [showGapsOnly, setShowGapsOnly] = useState(false);
+  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
 
 
   // Selected filters
@@ -493,17 +497,50 @@ export default function DiscoverView() {
     setTopN(prev => Math.min(prev + 3, 10, filteredRankedRestaurants.length));
   };
 
+  const activeSecondaryFilterCount =
+    (selectedArea ? 1 : 0) +
+    (selectedPlaceType ? 1 : 0) +
+    selectedAmenities.length +
+    (selectedPayment ? 1 : 0) +
+    (openNowOnly ? 1 : 0) +
+    (openLateOnly ? 1 : 0) +
+    (selectedMealSlot ? 1 : 0) +
+    (selectedLandmark ? 1 : 0);
+
+  const handleResetAllFilters = () => {
+    setDishQuery('');
+    setPriceRange(null);
+    setCuisines([]);
+    setActivePreset(null);
+    setSelectedPlaceType(null);
+    setSelectedArea(null);
+    setSelectedAmenities([]);
+    setSelectedPayment(null);
+    setOpenNowOnly(false);
+    setOpenLateOnly(false);
+    setSelectedMealSlot(null);
+    setSelectedLandmark(null);
+    setNeedsTableBooking(false);
+    setNeedsOnlineDelivery(false);
+    setRadiusKm(null);
+    setMode('flexible');
+    setShowGapsOnly(false);
+    if (country === 'Nigeria' && city && locationState.pathname.startsWith('/ng/')) {
+      navigate(`/ng/${getCitySlug(city)}`, { replace: true });
+    }
+  };
+
   return (
     <div className="page-container">
       {/* Hero Section */}
-      <section style={{ paddingTop: 96, paddingBottom: 32 }}>
+      <section style={{ paddingTop: 64, paddingBottom: 28 }}>
         <h1
           style={{
             fontFamily: "'Space Grotesk', system-ui, sans-serif",
-            fontWeight: 600,
-            fontSize: 'clamp(40px, 7vw, 72px)',
+            fontWeight: 700,
+            fontSize: 'clamp(38px, 6.5vw, 68px)',
             lineHeight: 1.02,
-            letterSpacing: '-0.03em',
+            letterSpacing: '-0.035em',
             color: 'var(--text)',
             margin: 0,
           }}
@@ -513,7 +550,7 @@ export default function DiscoverView() {
         <p
           style={{
             fontSize: 16,
-            lineHeight: '24px',
+            lineHeight: '25px',
             color: 'var(--text-muted)',
             fontFamily: 'Inter, sans-serif',
             marginTop: 12,
@@ -529,17 +566,18 @@ export default function DiscoverView() {
         {/* Dish-First Search Box (Feature 1) */}
         <div style={{ marginTop: 24, maxWidth: 640 }}>
           <div
+            className="tm-input-shell"
             style={{
               display: 'flex',
               alignItems: 'center',
-              background: 'var(--surface-2)',
+              background: 'var(--surface)',
               border: '1px solid var(--border)',
-              borderRadius: 10,
-              padding: '0 12px',
-              gap: 8,
+              borderRadius: 12,
+              padding: '0 14px',
+              gap: 10,
             }}
           >
-            <Search size={16} color="var(--text-muted)" style={{ flexShrink: 0 }} />
+            <Search size={17} color="var(--accent-deep)" style={{ flexShrink: 0 }} />
             <input
               type="text"
               placeholder={t('search_placeholder')}
@@ -548,11 +586,11 @@ export default function DiscoverView() {
 
               style={{
                 width: '100%',
-                height: 42,
+                height: 46,
                 background: 'transparent',
                 border: 'none',
                 outline: 'none',
-                fontSize: 14,
+                fontSize: 14.5,
                 color: 'var(--text)',
                 fontFamily: 'Inter, system-ui, sans-serif',
               }}
@@ -560,14 +598,17 @@ export default function DiscoverView() {
             {dishQuery && (
               <button
                 type="button"
+                className="tm-ghost-action"
                 onClick={() => setDishQuery('')}
                 style={{
-                  background: 'none',
+                  background: 'transparent',
                   border: 'none',
+                  borderRadius: 6,
                   color: 'var(--text-muted)',
                   fontSize: 12,
+                  fontWeight: 500,
                   cursor: 'pointer',
-                  padding: '4px 6px',
+                  padding: '4px 8px',
                 }}
               >
                 Clear
@@ -577,8 +618,8 @@ export default function DiscoverView() {
 
           {/* Quick Dish Suggestion Chips (Nigerian specialties) */}
           {country === 'Nigeria' && (
-            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8, alignItems: 'center' }}>
-              <span style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10, alignItems: 'center' }}>
+              <span style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                 Dishes:
               </span>
               {['Jollof', 'Suya', 'Amala', 'Egusi', 'Shawarma', 'Pepper Soup', 'Asun', 'Small Chops', 'Buka'].map(dish => {
@@ -587,6 +628,7 @@ export default function DiscoverView() {
                   <button
                     key={dish}
                     type="button"
+                    className={`tm-pill${isActive ? ' is-active' : ''}`}
                     onClick={() => {
                       if (!isActive) {
                         trackEvent({ type: 'dish_search', cuisineTag: dish });
@@ -594,11 +636,11 @@ export default function DiscoverView() {
                       setDishQuery(isActive ? '' : dish);
                     }}
                     style={{
-                      padding: '2px 8px',
+                      padding: '4px 10px',
                       borderRadius: 999,
-                      fontSize: 11,
+                      fontSize: 11.5,
                       border: isActive ? '1px solid var(--accent)' : '1px solid var(--border)',
-                      background: isActive ? 'var(--accent)' : 'var(--surface-2)',
+                      background: isActive ? 'var(--accent)' : 'var(--surface)',
                       color: isActive ? 'var(--accent-ink)' : 'var(--text-muted)',
                       cursor: 'pointer',
                       fontWeight: isActive ? 600 : 500,
@@ -620,50 +662,50 @@ export default function DiscoverView() {
               alignItems: 'center',
               justifyContent: 'space-between',
               gap: 10,
-              marginTop: 16,
+              marginTop: 18,
               flexWrap: 'wrap',
             }}
           >
             <button
               type="button"
+              className="tm-pill"
               onClick={() => setIsCapitalsOpen(true)}
               style={{
-                height: 34,
-                padding: '0 12px',
-                borderRadius: 8,
-                background: 'var(--surface-2)',
+                height: 36,
+                padding: '0 14px',
+                borderRadius: 10,
+                background: 'var(--surface)',
                 border: '1px solid var(--border)',
                 color: 'var(--text)',
-                fontSize: 12,
+                fontSize: 12.5,
                 fontWeight: 600,
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
-                gap: 6,
-                transition: 'all 120ms ease',
+                gap: 7,
               }}
             >
-              <Building2 size={14} color="var(--accent)" />
+              <Building2 size={14} color="var(--accent-deep)" />
               <span>{t('state_capitals_title')}</span>
             </button>
 
             <button
               type="button"
+              className="tm-pill"
               onClick={() => setIsAddPlaceOpen(true)}
               style={{
-                height: 34,
-                padding: '0 12px',
-                borderRadius: 8,
-                background: 'rgba(200, 240, 60, 0.12)',
-                border: '1px solid var(--accent)',
+                height: 36,
+                padding: '0 14px',
+                borderRadius: 10,
+                background: 'var(--accent-soft)',
+                border: '1px solid var(--accent-deep)',
                 color: 'var(--accent-deep)',
-                fontSize: 12,
+                fontSize: 12.5,
                 fontWeight: 600,
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
-                gap: 6,
-                transition: 'all 120ms ease',
+                gap: 7,
               }}
             >
               <PlusCircle size={14} />
@@ -735,72 +777,143 @@ export default function DiscoverView() {
             }}
           />
 
-          {/* Area, Place Type, Amenity, Payment, Meal Clock & Landmark Filters */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 12 }}>
-            {(localityCounts.filter(l => l.count >= 5).length >= 3 || hasOsmData) && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-                <AreaDropdown
-                  localities={localityCounts}
-                  selectedArea={selectedArea}
-                  onSelectArea={setSelectedArea}
+          {/* Option A: Compact Collapsible Secondary Filters Trigger + Drawer */}
+          <div style={{ marginTop: 14 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                aria-expanded={isFiltersOpen}
+                onClick={() => setIsFiltersOpen(prev => !prev)}
+                className={`tm-pill${activeSecondaryFilterCount > 0 ? ' is-active' : ''}`}
+                style={{
+                  height: 36,
+                  padding: '0 14px',
+                  borderRadius: 999,
+                  border: activeSecondaryFilterCount > 0 || isFiltersOpen ? '1px solid var(--accent-deep)' : '1px solid var(--border)',
+                  background: activeSecondaryFilterCount > 0 ? 'var(--accent-soft)' : 'var(--surface)',
+                  color: activeSecondaryFilterCount > 0 ? 'var(--accent-deep)' : 'var(--text)',
+                  fontSize: 13,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 7,
+                }}
+              >
+                <SlidersHorizontal size={14} strokeWidth={1.8} />
+                <span>
+                  Filters{activeSecondaryFilterCount > 0 ? ` (${activeSecondaryFilterCount})` : ''}
+                </span>
+                {isFiltersOpen ? <ChevronUp size={14} strokeWidth={1.8} /> : <ChevronDown size={14} strokeWidth={1.8} />}
+              </button>
+
+              {activeSecondaryFilterCount > 0 && (
+                <button
+                  type="button"
+                  onClick={handleResetAllFilters}
+                  className="tm-ghost-action"
+                  style={{
+                    height: 32,
+                    padding: '0 10px',
+                    borderRadius: 999,
+                    border: '1px solid var(--border)',
+                    background: 'transparent',
+                    color: 'var(--text-muted)',
+                    fontSize: 12,
+                    fontWeight: 500,
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 5,
+                  }}
+                >
+                  <RotateCcw size={12} />
+                  <span>Reset filters</span>
+                </button>
+              )}
+            </div>
+
+            {isFiltersOpen && (
+              <div
+                className="tm-panel-reveal"
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 10,
+                  marginTop: 10,
+                  padding: 16,
+                  background: 'var(--surface)',
+                  border: '1px solid var(--border)',
+                  borderRadius: 14,
+                  boxShadow: 'var(--shadow-sm)',
+                }}
+              >
+                {(localityCounts.filter(l => l.count >= 5).length >= 3 || hasOsmData) && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+                    <AreaDropdown
+                      localities={localityCounts}
+                      selectedArea={selectedArea}
+                      onSelectArea={setSelectedArea}
+                    />
+                    {hasOsmData && (
+                      <PlaceTypeChips
+                        selectedType={selectedPlaceType}
+                        onSelectType={setSelectedPlaceType}
+                        counts={placeTypeCounts}
+                      />
+                    )}
+                  </div>
+                )}
+
+                {selectedArea && (
+                  <AreaFoodFingerprint
+                    areaName={selectedArea}
+                    restaurants={cityRestaurants}
+                  />
+                )}
+
+                <AmenityChips
+                  cityRestaurants={cityRestaurants}
+                  selectedAmenities={selectedAmenities}
+                  onToggleAmenity={id => {
+                    setSelectedAmenities(prev =>
+                      prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
+                    );
+                  }}
                 />
+
+                {/* Feature 2: Pay-How Filter Chips from real payment:* tags only */}
+                <PaymentChips
+                  cityRestaurants={cityRestaurants}
+                  selectedPayment={selectedPayment}
+                  onSelectPayment={setSelectedPayment}
+                />
+
+                {/* Feature 3: Naija Meal Clock Filter */}
                 {hasOsmData && (
-                  <PlaceTypeChips
-                    selectedType={selectedPlaceType}
-                    onSelectType={setSelectedPlaceType}
-                    counts={placeTypeCounts}
+                  <MealClockFilter
+                    openNowOnly={openNowOnly}
+                    onToggleOpenNow={setOpenNowOnly}
+                    openLateOnly={openLateOnly}
+                    onToggleOpenLate={setOpenLateOnly}
+                    selectedMealSlot={selectedMealSlot}
+                    onSelectMealSlot={setSelectedMealSlot}
+                    unlistedHoursCount={unlistedHoursCount}
+                  />
+                )}
+
+                {/* Feature 4: Near a Landmark */}
+                {hasOsmData && cityLandmarks.length > 0 && (
+                  <LandmarkFilter
+                    cityName={city}
+                    landmarks={cityLandmarks}
+                    selectedLandmark={selectedLandmark}
+                    selectedRadiusKm={selectedLandmarkRadiusKm}
+                    onSelectLandmark={setSelectedLandmark}
+                    onSelectRadiusKm={setSelectedLandmarkRadiusKm}
                   />
                 )}
               </div>
-            )}
-
-            {selectedArea && (
-              <AreaFoodFingerprint
-                areaName={selectedArea}
-                restaurants={cityRestaurants}
-              />
-            )}
-
-            <AmenityChips
-              cityRestaurants={cityRestaurants}
-              selectedAmenities={selectedAmenities}
-              onToggleAmenity={id => {
-                setSelectedAmenities(prev =>
-                  prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
-                );
-              }}
-            />
-
-            {/* Feature 2: Pay-How Filter Chips from real payment:* tags only */}
-            <PaymentChips
-              cityRestaurants={cityRestaurants}
-              selectedPayment={selectedPayment}
-              onSelectPayment={setSelectedPayment}
-            />
-
-            {/* Feature 3: Naija Meal Clock Filter */}
-            {hasOsmData && (
-              <MealClockFilter
-                openNowOnly={openNowOnly}
-                onToggleOpenNow={setOpenNowOnly}
-                openLateOnly={openLateOnly}
-                onToggleOpenLate={setOpenLateOnly}
-                selectedMealSlot={selectedMealSlot}
-                onSelectMealSlot={setSelectedMealSlot}
-                unlistedHoursCount={unlistedHoursCount}
-              />
-            )}
-
-            {/* Feature 4: Near a Landmark */}
-            {hasOsmData && cityLandmarks.length > 0 && (
-              <LandmarkFilter
-                cityName={city}
-                landmarks={cityLandmarks}
-                selectedLandmark={selectedLandmark}
-                selectedRadiusKm={selectedLandmarkRadiusKm}
-                onSelectLandmark={setSelectedLandmark}
-                onSelectRadiusKm={setSelectedLandmarkRadiusKm}
-              />
             )}
           </div>
 
@@ -1022,7 +1135,7 @@ export default function DiscoverView() {
           )}
         </div>
 
-        {/* Loading skeleton */}
+        {/* Loading skeleton / Dataset error / Empty / Split View */}
         {loading ? (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 16 }}>
             {[1, 2, 3].map(n => (
@@ -1031,7 +1144,7 @@ export default function DiscoverView() {
                 style={{
                   background: 'var(--surface)',
                   border: '1px solid var(--border)',
-                  borderRadius: 12,
+                  borderRadius: 16,
                   padding: 20,
                   height: 240,
                 }}
@@ -1041,6 +1154,55 @@ export default function DiscoverView() {
                 <div className="skeleton" style={{ width: '40%', height: 14, borderRadius: 4 }} />
               </div>
             ))}
+          </div>
+        ) : error && data.length === 0 ? (
+          /* Dataset Load Error State with Retry */
+          <div
+            role="alert"
+            className="card-enter"
+            style={{
+              padding: '56px 24px',
+              textAlign: 'center',
+              background: 'var(--surface)',
+              border: '1px solid var(--danger)',
+              borderRadius: 16,
+              maxWidth: 540,
+              margin: '0 auto',
+              boxShadow: 'var(--shadow-sm)',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 14 }}>
+              <AlertTriangle size={42} strokeWidth={1.6} color="var(--danger)" />
+            </div>
+            <h3 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 19, fontWeight: 700, color: 'var(--text)', margin: '0 0 8px' }}>
+              Could not load restaurant catalog
+            </h3>
+            <p style={{ fontSize: 14, color: 'var(--text-muted)', fontFamily: 'Inter, sans-serif', maxWidth: 420, margin: '0 auto 20px', lineHeight: 1.5 }}>
+              {error}. Check your connection and try again.
+            </p>
+            <button
+              type="button"
+              onClick={retry}
+              className="tm-btn-primary"
+              style={{
+                height: 40,
+                padding: '0 20px',
+                borderRadius: 10,
+                background: 'var(--accent)',
+                color: 'var(--accent-ink)',
+                border: 'none',
+                fontSize: 13.5,
+                fontWeight: 700,
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 7,
+                fontFamily: "'Space Grotesk', sans-serif",
+              }}
+            >
+              <RotateCcw size={15} />
+              <span>Retry</span>
+            </button>
           </div>
         ) : displayedRestaurants.length === 0 ? (
           (recommendation?.cityRestaurantCount === 0 || !data.some(r => r.city.toLowerCase() === city.toLowerCase())) ? (
@@ -1132,25 +1294,52 @@ export default function DiscoverView() {
               </div>
             </div>
           ) : (
-            /* Standard Filter Empty State */
+            /* Standard Filter Empty State with one-tap Reset CTA */
             <div
+              className="card-enter"
               style={{
-                padding: '64px 24px',
+                padding: '56px 24px',
                 textAlign: 'center',
                 background: 'var(--surface)',
                 border: '1px solid var(--border)',
-                borderRadius: 12,
+                borderRadius: 16,
+                maxWidth: 540,
+                margin: '0 auto',
+                boxShadow: 'var(--shadow-sm)',
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }}>
                 <UtensilsCrossed size={44} strokeWidth={1.5} color="var(--text-muted)" />
               </div>
-              <h3 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 18, color: 'var(--text)', margin: '16px 0 8px' }}>
+              <h3 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 19, fontWeight: 700, color: 'var(--text)', margin: '0 0 8px' }}>
                 No matching restaurants found
               </h3>
-              <p style={{ fontSize: 14, color: 'var(--text-muted)', fontFamily: 'Inter, sans-serif', maxWidth: 400, margin: '0 auto' }}>
+              <p style={{ fontSize: 14, color: 'var(--text-muted)', fontFamily: 'Inter, sans-serif', maxWidth: 420, margin: '0 auto 20px', lineHeight: 1.5 }}>
                 Try selecting "Any price", clearing cuisine filters, or relaxing table booking and delivery needs.
               </p>
+              <button
+                type="button"
+                onClick={handleResetAllFilters}
+                className="tm-btn-primary"
+                style={{
+                  height: 40,
+                  padding: '0 20px',
+                  borderRadius: 10,
+                  background: 'var(--accent)',
+                  color: 'var(--accent-ink)',
+                  border: 'none',
+                  fontSize: 13.5,
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 7,
+                  fontFamily: "'Space Grotesk', sans-serif",
+                }}
+              >
+                <RotateCcw size={15} />
+                <span>Reset all filters</span>
+              </button>
             </div>
           )
         ) : (
@@ -1204,25 +1393,27 @@ export default function DiscoverView() {
               {displayedRestaurants.length < filteredRankedRestaurants.length && displayedRestaurants.length < 10 && (
                 <button
                   onClick={handleShowMore}
+                  className="tm-pill"
                   style={{
-                    height: 44,
+                    height: 46,
                     background: 'var(--surface)',
                     border: '1px solid var(--border)',
-                    borderRadius: 8,
+                    borderRadius: 12,
                     color: 'var(--text)',
                     fontFamily: 'Inter, sans-serif',
                     fontSize: 14,
-                    fontWeight: 500,
+                    fontWeight: 600,
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     gap: 6,
                     marginTop: 8,
+                    boxShadow: 'var(--shadow-sm)',
                   }}
                 >
                   <span>Show more ({displayedRestaurants.length} of {Math.min(10, filteredRankedRestaurants.length)})</span>
-                  <ChevronDown size={16} strokeWidth={1.5} />
+                  <ChevronDown size={16} strokeWidth={1.75} />
                 </button>
               )}
             </div>
@@ -1231,10 +1422,11 @@ export default function DiscoverView() {
             <div
               style={{
                 position: 'sticky',
-                top: 88,
-                height: 'calc(100vh - 112px)',
-                borderRadius: 12,
+                top: 84,
+                height: 'calc(100vh - 108px)',
+                borderRadius: 16,
                 border: '1px solid var(--border)',
+                boxShadow: 'var(--shadow-md)',
                 overflow: 'hidden',
               }}
               className="desktop-map-container"
@@ -1264,9 +1456,10 @@ export default function DiscoverView() {
       >
         <button
           onClick={() => setIsMobileMapOpen(true)}
+          className="tm-btn-primary"
           style={{
-            height: 44,
-            padding: '0 20px',
+            height: 46,
+            padding: '0 22px',
             background: 'var(--accent)',
             color: 'var(--accent-ink)',
             border: 'none',
@@ -1274,7 +1467,6 @@ export default function DiscoverView() {
             fontFamily: "'Space Grotesk', sans-serif",
             fontWeight: 600,
             fontSize: 14,
-            boxShadow: '0 4px 16px rgba(0,0,0,0.3)',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',

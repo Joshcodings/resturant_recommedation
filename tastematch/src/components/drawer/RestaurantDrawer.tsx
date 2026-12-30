@@ -44,12 +44,13 @@ function CompactCard({ r, onOpen }: { r: RestaurantParsed & { similarity?: numbe
   return (
     <button
       onClick={onOpen}
+      className="tm-list-row"
       style={{
         minWidth: 170,
         padding: 12,
         background: 'var(--surface-2)',
         border: '1px solid var(--border)',
-        borderRadius: 10,
+        borderRadius: 12,
         textAlign: 'left',
         cursor: 'pointer',
         flexShrink: 0,
@@ -213,7 +214,8 @@ export default function RestaurantDrawer({ restaurant, onClose, onOpenSimilar, o
         {/* Header */}
         <div style={{
           display: 'flex', alignItems: 'flex-start', gap: 12, padding: '20px 20px 0',
-          position: 'sticky', top: 0, background: 'var(--surface)', zIndex: 1,
+          position: 'sticky', top: 0, background: 'var(--glass-bg)',
+          backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', zIndex: 2,
           borderBottom: '1px solid var(--border)', paddingBottom: 16,
         }}>
           <div style={{
@@ -329,13 +331,14 @@ export default function RestaurantDrawer({ restaurant, onClose, onOpenSimilar, o
           </div>
           <button
             onClick={onClose}
+            className="tm-icon-btn"
             aria-label="Close drawer"
             style={{
               width: 36, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center',
-              background: 'transparent', border: '1px solid var(--border)', borderRadius: 8,
+              background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 10,
               color: 'var(--text-muted)', cursor: 'pointer', flexShrink: 0,
             }}
-          ><X size={18} strokeWidth={1.5} /></button>
+          ><X size={18} strokeWidth={1.6} /></button>
         </div>
 
         {/* Dual-layer info bar: OSM data preserved, Owner community data kept distinct */}

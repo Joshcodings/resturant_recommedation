@@ -19,15 +19,18 @@ export function CompareTray({ onCompare }: Props) {
 
   return (
     <div
-      className="compare-tray-container"
+      className="compare-tray-container tm-panel-reveal"
       style={{
         position: 'fixed',
         bottom: 0,
         left: 0,
         right: 0,
         zIndex: 35,
-        background: 'var(--surface)',
-        borderTop: '1px solid var(--border)',
+        background: 'var(--glass-bg)',
+        backdropFilter: 'blur(16px) saturate(180%)',
+        WebkitBackdropFilter: 'blur(16px) saturate(180%)',
+        borderTop: '1px solid var(--glass-border)',
+        boxShadow: '0 -8px 28px rgba(0, 0, 0, 0.22)',
         padding: '12px 24px',
         display: 'flex',
         alignItems: 'center',
@@ -86,18 +89,19 @@ export function CompareTray({ onCompare }: Props) {
         data-compare-tray-open="true"
         onClick={onCompare}
         disabled={compareTray.length < 2}
+        className="tm-btn-primary"
         style={{
-          height: 36,
-          padding: '0 20px',
+          height: 38,
+          padding: '0 22px',
           background: 'var(--accent)',
           color: 'var(--accent-ink)',
           border: 'none',
-          borderRadius: 8,
-          fontFamily: 'Inter, sans-serif',
-          fontWeight: 600,
+          borderRadius: 10,
+          fontFamily: "'Space Grotesk', system-ui, sans-serif",
+          fontWeight: 700,
           fontSize: 13,
           cursor: compareTray.length < 2 ? 'not-allowed' : 'pointer',
-          opacity: compareTray.length < 2 ? 0.5 : 1,
+          opacity: compareTray.length < 2 ? 0.45 : 1,
           flexShrink: 0,
         }}
       >
@@ -195,12 +199,12 @@ export function CompareModal({ open, onClose }: ModalProps) {
 
   return (
     <div
-      className="modal-overlay-responsive"
+      className="modal-overlay-responsive tm-modal-overlay"
       style={{
         position: 'fixed',
         inset: 0,
         zIndex: 50,
-        background: 'rgba(0,0,0,0.6)',
+        background: 'rgba(5, 6, 10, 0.62)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -209,6 +213,7 @@ export function CompareModal({ open, onClose }: ModalProps) {
       onClick={onClose}
     >
       <div
+        className="tm-modal-card"
         onClick={e => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
@@ -216,7 +221,7 @@ export function CompareModal({ open, onClose }: ModalProps) {
         style={{
           background: 'var(--surface)',
           border: '1px solid var(--border)',
-          borderRadius: 12,
+          borderRadius: 16,
           width: '100%',
           maxWidth: 900,
           maxHeight: '85vh',

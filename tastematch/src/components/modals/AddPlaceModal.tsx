@@ -263,12 +263,12 @@ function AddPlaceModalInner({
 
   return (
     <div
+      className="tm-modal-overlay"
       style={{
         position: 'fixed',
         inset: 0,
         zIndex: 50,
-        background: 'rgba(0, 0, 0, 0.75)',
-        backdropFilter: 'blur(4px)',
+        background: 'rgba(5, 6, 10, 0.68)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -279,6 +279,7 @@ function AddPlaceModalInner({
       }}
     >
       <div
+        className="tm-modal-card"
         style={{
           width: '100%',
           maxWidth: 620,
@@ -286,7 +287,6 @@ function AddPlaceModalInner({
           background: 'var(--surface)',
           border: '1px solid var(--border)',
           borderRadius: 16,
-          boxShadow: '0 20px 40px rgba(0,0,0,0.4)',
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',

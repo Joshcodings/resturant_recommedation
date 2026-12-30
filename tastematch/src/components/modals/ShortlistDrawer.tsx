@@ -93,7 +93,9 @@ export default function ShortlistDrawer({ open, onClose, onSelectRestaurant }: P
             borderBottom: '1px solid var(--border)',
             position: 'sticky',
             top: 0,
-            background: 'var(--surface)',
+            background: 'var(--glass-bg)',
+            backdropFilter: 'blur(12px)',
+            WebkitBackdropFilter: 'blur(12px)',
             zIndex: 2,
           }}
         >
@@ -122,6 +124,7 @@ export default function ShortlistDrawer({ open, onClose, onSelectRestaurant }: P
           </div>
           <button
             onClick={onClose}
+            className="tm-icon-btn"
             aria-label="Close shortlist"
             style={{
               width: 36,
@@ -129,9 +132,9 @@ export default function ShortlistDrawer({ open, onClose, onSelectRestaurant }: P
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              background: 'transparent',
+              background: 'var(--surface-2)',
               border: '1px solid var(--border)',
-              borderRadius: 8,
+              borderRadius: 10,
               color: 'var(--text-muted)',
               cursor: 'pointer',
             }}
@@ -189,6 +192,7 @@ export default function ShortlistDrawer({ open, onClose, onSelectRestaurant }: P
             shortlist.map(r => (
               <div
                 key={r.uid}
+                className="tm-list-row"
                 style={{
                   display: 'flex',
                   alignItems: 'center',
@@ -196,7 +200,7 @@ export default function ShortlistDrawer({ open, onClose, onSelectRestaurant }: P
                   padding: 12,
                   background: 'var(--surface-2)',
                   border: '1px solid var(--border)',
-                  borderRadius: 10,
+                  borderRadius: 12,
                   cursor: 'pointer',
                 }}
                 onClick={() => {

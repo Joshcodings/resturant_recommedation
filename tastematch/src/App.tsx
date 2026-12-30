@@ -58,33 +58,24 @@ function TopBar({ onOpenAbout, onOpenShortlist }: TopBarProps) {
         gap: 20,
       }}
     >
-      {/* Wordmark: lowercase Space Grotesk 600 with 8px lime dot */}
+      {/* Wordmark: lowercase Space Grotesk 600 with glowing lime dot */}
       <NavLink
         to="/"
+        className="tm-brand-link"
         style={{
           textDecoration: 'none',
           fontFamily: "'Space Grotesk', system-ui, sans-serif",
-          fontWeight: 600,
+          fontWeight: 700,
           fontSize: 20,
           color: 'var(--text)',
-          letterSpacing: '-0.02em',
+          letterSpacing: '-0.03em',
           display: 'flex',
           alignItems: 'center',
-          gap: 8,
+          gap: 9,
           userSelect: 'none',
         }}
       >
-        <span
-          style={{
-            display: 'inline-block',
-            width: 8,
-            height: 8,
-            borderRadius: '50%',
-            background: 'var(--accent)',
-            flexShrink: 0,
-          }}
-          aria-hidden="true"
-        />
+        <span className="tm-brand-dot" aria-hidden="true" />
         <span>tastematch</span>
       </NavLink>
 
@@ -104,16 +95,17 @@ function TopBar({ onOpenAbout, onOpenShortlist }: TopBarProps) {
               key={to}
               to={to}
               end={to === '/'}
+              className={`tm-nav-link${isActuallyActive ? ' is-active' : ''}`}
               style={{
-                padding: '6px 14px',
-                borderRadius: 8,
-                fontSize: 14,
-                fontWeight: 500,
+                padding: '7px 14px',
+                borderRadius: 999,
+                fontSize: 13.5,
+                fontWeight: isActuallyActive ? 600 : 500,
                 fontFamily: 'Inter, sans-serif',
                 color: isActuallyActive ? 'var(--accent-ink)' : 'var(--text-muted)',
                 background: isActuallyActive ? 'var(--accent)' : 'transparent',
+                boxShadow: isActuallyActive ? '0 2px 10px var(--accent-glow)' : 'none',
                 textDecoration: 'none',
-                transition: 'color 150ms, background 150ms',
               }}
             >
               {label}
@@ -124,17 +116,17 @@ function TopBar({ onOpenAbout, onOpenShortlist }: TopBarProps) {
         {/* About tab triggers honesty modal */}
         <button
           onClick={onOpenAbout}
+          className="tm-nav-link"
           style={{
-            padding: '6px 14px',
-            borderRadius: 8,
-            fontSize: 14,
+            padding: '7px 14px',
+            borderRadius: 999,
+            fontSize: 13.5,
             fontWeight: 500,
             fontFamily: 'Inter, sans-serif',
             color: 'var(--text-muted)',
             background: 'transparent',
             border: 'none',
             cursor: 'pointer',
-            transition: 'color 150ms',
           }}
         >
           {t('nav_about')}
@@ -146,17 +138,18 @@ function TopBar({ onOpenAbout, onOpenShortlist }: TopBarProps) {
         {/* Shortlist button */}
         <button
           onClick={onOpenShortlist}
+          className="tm-icon-btn"
           aria-label={`Open shortlist (${shortlist.length} saved)`}
           title={`Shortlist (${shortlist.length})`}
           style={{
-            height: 40,
+            height: 38,
             padding: '0 12px',
             display: 'flex',
             alignItems: 'center',
             gap: 6,
-            background: 'var(--surface-2)',
-            border: '1px solid var(--border)',
-            borderRadius: 8,
+            background: shortlist.length > 0 ? 'var(--accent-soft)' : 'var(--surface-2)',
+            border: shortlist.length > 0 ? '1px solid var(--accent-deep)' : '1px solid var(--border)',
+            borderRadius: 10,
             color: shortlist.length > 0 ? 'var(--accent-deep)' : 'var(--text-muted)',
             cursor: 'pointer',
             fontSize: 13,
@@ -164,29 +157,29 @@ function TopBar({ onOpenAbout, onOpenShortlist }: TopBarProps) {
             fontVariantNumeric: 'tabular-nums',
           }}
         >
-          <Heart size={16} strokeWidth={1.5} fill={shortlist.length > 0 ? 'var(--accent)' : 'none'} />
+          <Heart size={15} strokeWidth={1.75} fill={shortlist.length > 0 ? 'var(--accent)' : 'none'} />
           <span>{shortlist.length}</span>
         </button>
 
         {/* Data Saver Mode Toggle (Feature 7) */}
         <button
           onClick={toggleDataSaver}
+          className="tm-icon-btn"
           aria-label={`Data Saver is ${isDataSaver ? 'ON' : 'OFF'}`}
           title={isDataSaver ? `Data Saver ON: ~${dataSavedKB} KB saved this session` : 'Enable Data Saver: suppresses map tiles, saves mobile data'}
           style={{
-            height: 40,
+            height: 38,
             padding: '0 12px',
             display: 'flex',
             alignItems: 'center',
             gap: 6,
-            background: isDataSaver ? 'rgba(16, 185, 129, 0.15)' : 'var(--surface-2)',
+            background: isDataSaver ? 'rgba(16, 185, 129, 0.14)' : 'var(--surface-2)',
             border: isDataSaver ? '1px solid #10b981' : '1px solid var(--border)',
-            borderRadius: 8,
+            borderRadius: 10,
             color: isDataSaver ? '#10b981' : 'var(--text-muted)',
             cursor: 'pointer',
             fontSize: 12,
             fontWeight: 600,
-            transition: 'all 150ms ease',
           }}
         >
           <Zap size={14} strokeWidth={2} fill={isDataSaver ? '#10b981' : 'none'} />
@@ -203,23 +196,24 @@ function TopBar({ onOpenAbout, onOpenShortlist }: TopBarProps) {
         {/* Theme toggle */}
         <button
           onClick={toggleTheme}
+          className="tm-icon-btn"
           aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
           title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
           style={{
-            width: 40,
-            height: 40,
+            width: 38,
+            height: 38,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            background: 'transparent',
+            background: 'var(--surface-2)',
             border: '1px solid var(--border)',
-            borderRadius: 8,
+            borderRadius: 10,
             color: 'var(--text-muted)',
             cursor: 'pointer',
             flexShrink: 0,
           }}
         >
-          {theme === 'dark' ? <Sun size={18} strokeWidth={1.5} /> : <Moon size={18} strokeWidth={1.5} />}
+          {theme === 'dark' ? <Sun size={17} strokeWidth={1.6} /> : <Moon size={17} strokeWidth={1.6} />}
         </button>
       </div>
     </header>
@@ -364,7 +358,7 @@ function AppShell() {
   }, [location.pathname]);
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--bg)' }}>
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: 'transparent' }}>
       {isDraft && (
         <div
           data-testid="language-draft-banner"

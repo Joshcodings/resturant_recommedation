@@ -60,23 +60,23 @@ export default function PresetChips({ activePreset, onSelectPreset, onSurpriseMe
             key={p.id}
             disabled={isDisabled}
             title={missingCap || undefined}
+            className={`tm-pill${isActive ? ' is-active' : ''}`}
             onClick={() => onSelectPreset(isActive ? null : p)}
             style={{
               height: 36,
               padding: '0 16px',
               borderRadius: 999,
               border: isActive ? '1px solid var(--accent)' : '1px solid var(--border)',
-              background: isActive ? 'var(--accent)' : 'transparent',
+              background: isActive ? 'var(--accent)' : 'var(--surface)',
               color: isActive ? 'var(--accent-ink)' : 'var(--text)',
               fontFamily: 'Inter, system-ui, sans-serif',
               fontSize: 13,
               fontWeight: isActive ? 600 : 500,
               cursor: isDisabled ? 'not-allowed' : 'pointer',
-              opacity: isDisabled ? 0.5 : 1,
+              opacity: isDisabled ? 0.45 : 1,
               display: 'inline-flex',
               alignItems: 'center',
               gap: 6,
-              transition: 'all 150ms cubic-bezier(0.2,0.8,0.2,1)',
               whiteSpace: 'nowrap',
             }}
           >
@@ -89,6 +89,7 @@ export default function PresetChips({ activePreset, onSelectPreset, onSurpriseMe
       {/* Surprise me chip */}
       <button
         onClick={onSurpriseMe}
+        className="tm-pill"
         style={{
           height: 36,
           padding: '0 16px',
@@ -103,7 +104,6 @@ export default function PresetChips({ activePreset, onSelectPreset, onSurpriseMe
           display: 'inline-flex',
           alignItems: 'center',
           gap: 6,
-          transition: 'all 150ms cubic-bezier(0.2,0.8,0.2,1)',
           whiteSpace: 'nowrap',
         }}
       >

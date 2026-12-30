@@ -11,17 +11,19 @@ export default function AboutModal({ open, onClose }: Props) {
 
   return (
     <div
+      className="tm-modal-overlay"
       style={{
-        position: 'fixed', inset: 0, zIndex: 50, background: 'rgba(0,0,0,0.6)',
+        position: 'fixed', inset: 0, zIndex: 50, background: 'rgba(5, 6, 10, 0.62)',
         display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24,
       }}
       onClick={onClose}
     >
       <div
+        className="tm-modal-card"
         onClick={e => e.stopPropagation()}
         role="dialog" aria-modal="true" aria-label="About TasteMatch"
         style={{
-          background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12,
+          background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 16,
           width: '100%', maxWidth: 560, maxHeight: '85vh', overflow: 'auto',
         }}
       >
@@ -29,20 +31,22 @@ export default function AboutModal({ open, onClose }: Props) {
         <div style={{
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
           padding: '20px 24px', borderBottom: '1px solid var(--border)',
-          position: 'sticky', top: 0, background: 'var(--surface)',
+          position: 'sticky', top: 0, background: 'var(--glass-bg)',
+          backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)',
         }}>
           <h2 style={{ margin: 0, fontFamily: "'Space Grotesk', sans-serif", fontSize: 20, fontWeight: 600, color: 'var(--text)' }}>
             About TasteMatch
           </h2>
           <button
             onClick={onClose}
+            className="tm-icon-btn"
             aria-label="Close about modal"
             style={{
               width: 36, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center',
-              background: 'transparent', border: '1px solid var(--border)', borderRadius: 8,
+              background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 10,
               color: 'var(--text-muted)', cursor: 'pointer',
             }}
-          ><X size={18} strokeWidth={1.5} /></button>
+          ><X size={18} strokeWidth={1.6} /></button>
         </div>
 
         {/* Content */}

@@ -104,6 +104,7 @@ function WhatsAppShareModalInner({
 
   return (
     <div
+      className="tm-modal-overlay"
       role="dialog"
       aria-modal="true"
       aria-labelledby="wa-modal-title"
@@ -111,7 +112,7 @@ function WhatsAppShareModalInner({
         position: 'fixed',
         inset: 0,
         zIndex: 60,
-        background: 'rgba(0, 0, 0, 0.65)',
+        background: 'rgba(5, 6, 10, 0.65)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -120,6 +121,7 @@ function WhatsAppShareModalInner({
       onClick={onClose}
     >
       <div
+        className="tm-modal-card"
         onClick={(e) => e.stopPropagation()}
         style={{
           background: 'var(--surface)',
@@ -130,7 +132,6 @@ function WhatsAppShareModalInner({
           maxHeight: '90vh',
           display: 'flex',
           flexDirection: 'column',
-          boxShadow: '0 20px 40px rgba(0,0,0,0.3)',
           overflow: 'hidden',
           fontFamily: 'Inter, system-ui, sans-serif',
         }}

@@ -56,31 +56,37 @@ export default function MoreOptions({
     <div style={{ marginTop: 12 }}>
       <button
         onClick={() => setIsOpen(!isOpen)}
+        className="tm-ghost-action"
         style={{
-          background: 'none',
-          border: 'none',
-          padding: '6px 0',
+          background: 'transparent',
+          border: '1px solid transparent',
+          borderRadius: 8,
+          padding: '6px 10px',
+          marginLeft: -10,
           display: 'inline-flex',
           alignItems: 'center',
           gap: 6,
           fontSize: 13,
+          fontWeight: 500,
           fontFamily: 'Inter, sans-serif',
           color: 'var(--text-muted)',
           cursor: 'pointer',
         }}
       >
         <span>More options</span>
-        {isOpen ? <ChevronUp size={15} strokeWidth={1.5} /> : <ChevronDown size={15} strokeWidth={1.5} />}
+        {isOpen ? <ChevronUp size={15} strokeWidth={1.75} /> : <ChevronDown size={15} strokeWidth={1.75} />}
       </button>
 
       {isOpen && (
         <div
+          className="tm-panel-reveal"
           style={{
             marginTop: 8,
-            padding: 16,
+            padding: 18,
             background: 'var(--surface)',
             border: '1px solid var(--border)',
-            borderRadius: 12,
+            borderRadius: 14,
+            boxShadow: 'var(--shadow-sm)',
             display: 'flex',
             flexDirection: 'column',
             gap: 16,

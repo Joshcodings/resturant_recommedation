@@ -72,11 +72,11 @@ function FoodRunModalInner({ restaurant, onClose }: { restaurant: RestaurantPars
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 tm-modal-overlay"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-2xl p-6 overflow-hidden flex flex-col max-h-[90vh]"
+        className="relative w-full max-w-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 overflow-hidden flex flex-col max-h-[90vh] tm-modal-card"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

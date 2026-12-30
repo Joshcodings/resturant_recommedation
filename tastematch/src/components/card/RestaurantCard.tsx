@@ -76,7 +76,7 @@ export default function RestaurantCard({
   const extra = r.cuisineList.length - 3;
   const rankStr = String(r.rank).padStart(2, '0');
 
-  const borderColor = isHovered || isActive ? 'var(--text-muted)' : 'var(--border)';
+  const borderColor = isActive ? 'var(--accent)' : isHovered ? 'var(--border-hover)' : 'var(--border)';
 
   const tier = r.hasPrice && r.price_range ? PRICE_TIERS[r.price_range as 1 | 2 | 3 | 4] : null;
   const costInfo = formatDual(r.average_cost_for_two, r.currency);
@@ -87,21 +87,19 @@ export default function RestaurantCard({
 
   return (
     <article
-      className="card-enter"
+      className="card-enter tm-card"
       style={{
         background: 'var(--surface)',
         border: `1px solid ${borderColor}`,
-        borderRadius: 12,
-        padding: 20,
+        borderRadius: 16,
+        padding: 22,
         display: 'flex',
         flexDirection: 'column',
-        gap: 12,
+        gap: 14,
         cursor: 'pointer',
-        transform: isHovered ? 'translateY(-2px)' : 'none',
-        transition: 'transform 150ms cubic-bezier(0.2,0.8,0.2,1), border-color 150ms',
+        transform: isHovered ? 'translateY(-3px)' : undefined,
+        boxShadow: isActive ? '0 0 0 2px var(--accent-glow), var(--shadow-md)' : isHovered ? 'var(--shadow-md)' : 'var(--shadow-sm)',
         animationDelay: `${delay}ms`,
-        outline: isActive ? '2px solid var(--accent)' : 'none',
-        outlineOffset: 2,
       }}
       onMouseEnter={onHover}
       onMouseLeave={onHoverEnd}
@@ -120,10 +118,11 @@ export default function RestaurantCard({
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <div
           style={{
-            width: 40,
-            height: 40,
+            width: 42,
+            height: 42,
             background: 'var(--surface-2)',
-            borderRadius: 10,
+            border: '1px solid var(--border)',
+            borderRadius: 12,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -644,67 +643,72 @@ export default function RestaurantCard({
       )}
 
       {/* Actions */}
-      <div style={{ display: 'flex', gap: 4 }} onClick={e => e.stopPropagation()}>
+      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', paddingTop: 4, borderTop: '1px solid var(--border)' }} onClick={e => e.stopPropagation()}>
         <button
           onClick={onSimilar}
+          className="tm-ghost-action"
           style={{
             padding: '6px 12px',
             background: 'transparent',
             border: 'none',
             color: 'var(--text-muted)',
             fontSize: 13,
+            fontWeight: 500,
             fontFamily: 'Inter, sans-serif',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
-            gap: 4,
-            borderRadius: 6,
+            gap: 5,
+            borderRadius: 8,
           }}
         >
-          <Sparkles size={14} strokeWidth={1.5} />
+          <Sparkles size={14} strokeWidth={1.6} />
           Similar
         </button>
         <button
           data-compare-btn="true"
           onClick={() => (compared ? removeFromCompare(r.uid) : addToCompare(r))}
           aria-pressed={compared}
-
+          className="tm-ghost-action"
           style={{
             padding: '6px 12px',
-            background: compared ? 'var(--surface-2)' : 'transparent',
-            border: compared ? '1px solid var(--accent)' : 'none',
+            background: compared ? 'var(--accent-soft)' : 'transparent',
+            border: compared ? '1px solid var(--accent-deep)' : '1px solid transparent',
             color: compared ? 'var(--accent-deep)' : 'var(--text-muted)',
             fontSize: 13,
+            fontWeight: compared ? 600 : 500,
             fontFamily: 'Inter, sans-serif',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
-            gap: 4,
-            borderRadius: 6,
+            gap: 5,
+            borderRadius: 8,
           }}
         >
-          <GitCompare size={14} strokeWidth={1.5} />
+          <GitCompare size={14} strokeWidth={1.6} />
           {compared ? 'Remove' : 'Compare'}
         </button>
         {onFoodRun && (
           <button
             onClick={onFoodRun}
             title="Organise a WhatsApp food run"
+            className="tm-ghost-action"
             style={{
               padding: '6px 12px',
               background: 'transparent',
               border: 'none',
               color: 'var(--text-muted)',
               fontSize: 13,
+              fontWeight: 500,
               fontFamily: 'Inter, sans-serif',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
-              gap: 4,
-              borderRadius: 6,
+              gap: 5,
+              borderRadius: 8,
             }}
           >
-            <Share2 size={14} strokeWidth={1.5} />
+            <Share2 size={14} strokeWidth={1.6} />
             Food Run
           </button>
         )}

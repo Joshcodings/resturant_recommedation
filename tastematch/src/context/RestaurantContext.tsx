@@ -11,6 +11,7 @@ interface RestaurantContextValue {
   data: RestaurantParsed[];
   loading: boolean;
   error: string | null;
+  retry: () => void;
   countryCityIndex: Record<string, string[]>;
   vocabulary: string[];
   getCuisines: (city: string) => string[];
@@ -26,13 +27,33 @@ export function RestaurantProvider({ children }: { children: React.ReactNode }) 
   const [error, setError]       = useState<string | null>(null);
   const { communityPlaces }     = useCommunity();
 
+  const [reloadNonce, setReloadNonce] = useState(0);
+
   useEffect(() => {
+    let cancelled = false;
     loadRestaurants()
-      .then(d => { setBaseData(d); setLoading(false); })
+      .then(d => {
+        if (!cancelled) {
+          setBaseData(d);
+          setError(null);
+          setLoading(false);
+        }
+      })
       .catch((e: unknown) => {
-        setError(e instanceof Error ? e.message : 'Failed to load data');
-        setLoading(false);
+        if (!cancelled) {
+          setError(e instanceof Error ? e.message : 'Failed to load data');
+          setLoading(false);
+        }
       });
+    return () => {
+      cancelled = true;
+    };
+  }, [reloadNonce]);
+
+  const retry = useCallback(() => {
+    setError(null);
+    setLoading(true);
+    setReloadNonce(n => n + 1);
   }, []);
 
   const data = useMemo(() => {
@@ -65,7 +86,7 @@ export function RestaurantProvider({ children }: { children: React.ReactNode }) 
   }, [data]);
 
   return (
-    <Ctx.Provider value={{ data, loading, error, countryCityIndex, vocabulary, getCuisines, getCount, getCityCapabilities }}>
+    <Ctx.Provider value={{ data, loading, error, retry, countryCityIndex, vocabulary, getCuisines, getCount, getCityCapabilities }}>
       {children}
     </Ctx.Provider>
   );

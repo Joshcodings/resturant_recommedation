@@ -35,105 +35,282 @@ export const LaunchAreaCard: React.FC<LaunchAreaCardProps> = ({ places, onSelect
     ? `${LAUNCH_AREA_CONFIG.neighbourhood}, ${LAUNCH_AREA_CONFIG.city}`
     : LAUNCH_AREA_CONFIG.city;
 
+  const breakdown = [
+    { label: 'Cuisine', pct: metrics.pctWithCuisine, count: metrics.placesWithCuisine },
+    { label: 'Hours', pct: metrics.pctWithHours, count: metrics.placesWithHours },
+    { label: 'Phone', pct: metrics.pctWithPhone, count: metrics.placesWithPhone },
+    { label: 'WhatsApp', pct: metrics.pctWithWhatsApp, count: metrics.placesWithWhatsApp },
+    { label: 'Location', pct: metrics.pctWithLocation, count: metrics.placesWithLocation },
+  ];
+
   return (
-    <div className="bg-white border-2 border-emerald-600 rounded-xl p-5 mb-6 shadow-sm">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-        <div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 uppercase tracking-wide mb-1">
-            <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+    <div
+      className="card-enter"
+      style={{
+        background: 'var(--surface)',
+        border: '1px solid var(--border)',
+        borderRadius: 16,
+        padding: 20,
+        marginBottom: 8,
+        boxShadow: 'var(--shadow-sm)',
+        position: 'relative',
+        overflow: 'hidden',
+      }}
+    >
+      {/* Top lime hairline accent */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          height: 3,
+          background: 'linear-gradient(90deg, var(--accent) 0%, #10b981 100%)',
+        }}
+      />
+
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 14 }}>
+        <div style={{ minWidth: 0, flex: 1 }}>
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '3px 10px',
+              borderRadius: 999,
+              fontSize: 11,
+              fontWeight: 700,
+              background: 'var(--accent-soft)',
+              color: 'var(--accent-deep)',
+              border: '1px solid rgba(200, 240, 60, 0.28)',
+              textTransform: 'uppercase',
+              letterSpacing: '0.05em',
+              marginBottom: 6,
+            }}
+          >
+            <span
+              style={{
+                width: 7,
+                height: 7,
+                borderRadius: '50%',
+                background: 'var(--accent-deep)',
+                boxShadow: '0 0 8px var(--accent-glow)',
+              }}
+            />
             Launch Area Focus
           </div>
-          <h2 className="text-xl font-bold text-gray-900">{areaName}</h2>
-          <p className="text-sm text-gray-600">
+          <h2
+            style={{
+              margin: 0,
+              fontFamily: "'Space Grotesk', system-ui, sans-serif",
+              fontSize: 19,
+              fontWeight: 700,
+              color: 'var(--text)',
+              letterSpacing: '-0.02em',
+            }}
+          >
+            {areaName}
+          </h2>
+          <p style={{ margin: '3px 0 0', fontSize: 13, color: 'var(--text-muted)', lineHeight: '19px' }}>
             One dense, complete neighbourhood beats a thin map. Help diners and owners by completing missing details.
           </p>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="text-right">
-            <span className="text-3xl font-extrabold text-emerald-700">{metrics.overallCompletenessPct}%</span>
-            <span className="block text-xs font-medium text-gray-500">Completeness</span>
-          </div>
+
+        <div style={{ textAlign: 'right', flexShrink: 0 }}>
+          <span
+            className="tabular-nums"
+            style={{
+              fontFamily: "'Space Grotesk', system-ui, sans-serif",
+              fontSize: 30,
+              fontWeight: 700,
+              color: 'var(--accent-deep)',
+              lineHeight: 1,
+            }}
+          >
+            {metrics.overallCompletenessPct}%
+          </span>
+          <span style={{ display: 'block', fontSize: 11, fontWeight: 500, color: 'var(--text-muted)', marginTop: 3 }}>
+            Completeness
+          </span>
         </div>
       </div>
 
       {/* Progress Bar */}
-      <div className="w-full bg-gray-100 rounded-full h-3 mb-4 overflow-hidden">
+      <div
+        style={{
+          width: '100%',
+          height: 8,
+          borderRadius: 999,
+          background: 'var(--surface-2)',
+          border: '1px solid var(--border)',
+          marginBottom: 14,
+          overflow: 'hidden',
+        }}
+      >
         <div
-          className="bg-emerald-600 h-3 rounded-full transition-all duration-500"
-          style={{ width: `${metrics.overallCompletenessPct}%` }}
-        ></div>
+          style={{
+            height: '100%',
+            width: `${metrics.overallCompletenessPct}%`,
+            borderRadius: 999,
+            background: 'linear-gradient(90deg, var(--accent) 0%, #10b981 100%)',
+            transition: 'width 500ms var(--ease-spring)',
+          }}
+        />
       </div>
 
       {/* 5 Field Breakdown Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mb-4 text-center">
-        <div className="bg-emerald-50/60 border border-emerald-100 rounded-lg p-2.5">
-          <span className="block text-xs font-medium text-gray-500">Cuisine</span>
-          <span className="text-sm font-bold text-gray-900">{metrics.pctWithCuisine}%</span>
-          <span className="block text-[11px] text-gray-400">{metrics.placesWithCuisine}/{metrics.totalPlaces}</span>
-        </div>
-        <div className="bg-emerald-50/60 border border-emerald-100 rounded-lg p-2.5">
-          <span className="block text-xs font-medium text-gray-500">Hours</span>
-          <span className="text-sm font-bold text-gray-900">{metrics.pctWithHours}%</span>
-          <span className="block text-[11px] text-gray-400">{metrics.placesWithHours}/{metrics.totalPlaces}</span>
-        </div>
-        <div className="bg-emerald-50/60 border border-emerald-100 rounded-lg p-2.5">
-          <span className="block text-xs font-medium text-gray-500">Phone</span>
-          <span className="text-sm font-bold text-gray-900">{metrics.pctWithPhone}%</span>
-          <span className="block text-[11px] text-gray-400">{metrics.placesWithPhone}/{metrics.totalPlaces}</span>
-        </div>
-        <div className="bg-emerald-50/60 border border-emerald-100 rounded-lg p-2.5">
-          <span className="block text-xs font-medium text-gray-500">WhatsApp Order</span>
-          <span className="text-sm font-bold text-gray-900">{metrics.pctWithWhatsApp}%</span>
-          <span className="block text-[11px] text-gray-400">{metrics.placesWithWhatsApp}/{metrics.totalPlaces}</span>
-        </div>
-        <div className="bg-emerald-50/60 border border-emerald-100 rounded-lg p-2.5 col-span-2 sm:col-span-1">
-          <span className="block text-xs font-medium text-gray-500">Location</span>
-          <span className="text-sm font-bold text-gray-900">{metrics.pctWithLocation}%</span>
-          <span className="block text-[11px] text-gray-400">{metrics.placesWithLocation}/{metrics.totalPlaces}</span>
-        </div>
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(92px, 1fr))',
+          gap: 8,
+          marginBottom: 14,
+          textAlign: 'center',
+        }}
+      >
+        {breakdown.map(item => (
+          <div
+            key={item.label}
+            style={{
+              background: 'var(--surface-2)',
+              border: '1px solid var(--border)',
+              borderRadius: 10,
+              padding: '8px 6px',
+            }}
+          >
+            <span style={{ display: 'block', fontSize: 11, fontWeight: 500, color: 'var(--text-muted)' }}>
+              {item.label}
+            </span>
+            <span
+              className="tabular-nums"
+              style={{
+                display: 'block',
+                fontFamily: "'Space Grotesk', system-ui, sans-serif",
+                fontSize: 14,
+                fontWeight: 700,
+                color: 'var(--text)',
+                marginTop: 2,
+              }}
+            >
+              {item.pct}%
+            </span>
+            <span className="tabular-nums" style={{ display: 'block', fontSize: 10.5, color: 'var(--text-muted)' }}>
+              {item.count}/{metrics.totalPlaces}
+            </span>
+          </div>
+        ))}
       </div>
 
       {/* Toggle Worklist Button */}
       <button
         type="button"
         onClick={() => setShowWorklist(!showWorklist)}
-        className="w-full py-2 px-4 border border-emerald-600 text-emerald-700 hover:bg-emerald-50 font-medium text-sm rounded-lg transition-colors flex items-center justify-center gap-2"
+        className="tm-pill"
+        style={{
+          width: '100%',
+          padding: '9px 14px',
+          borderRadius: 10,
+          border: '1px solid var(--border)',
+          background: showWorklist ? 'var(--accent-soft)' : 'var(--surface-2)',
+          color: showWorklist ? 'var(--accent-deep)' : 'var(--text)',
+          fontSize: 13,
+          fontWeight: 600,
+          cursor: 'pointer',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 8,
+        }}
       >
         <span>{showWorklist ? 'Hide Completion Worklist' : 'Show 20 Least-Complete Places to Fix'}</span>
-        <span className="bg-emerald-100 text-emerald-800 text-xs px-2 py-0.5 rounded-full font-bold">
+        <span
+          className="tabular-nums"
+          style={{
+            background: 'var(--accent)',
+            color: 'var(--accent-ink)',
+            fontSize: 11,
+            fontWeight: 700,
+            padding: '1px 8px',
+            borderRadius: 999,
+          }}
+        >
           {worklist.length}
         </span>
       </button>
 
       {/* 20 Least-Complete Places Worklist */}
       {showWorklist && (
-        <div className="mt-4 border-t border-gray-100 pt-4">
-          <div className="flex items-center justify-between mb-2">
-            <h3 className="text-sm font-bold text-gray-800">Priority Worklist ({worklist.length} places)</h3>
-            <span className="text-xs text-gray-500">Ranked by missing fields</span>
+        <div
+          className="tm-panel-reveal"
+          style={{ marginTop: 14, borderTop: '1px solid var(--border)', paddingTop: 14 }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+            <h3 style={{ margin: 0, fontSize: 13, fontWeight: 700, color: 'var(--text)', fontFamily: "'Space Grotesk', sans-serif" }}>
+              Priority Worklist ({worklist.length} places)
+            </h3>
+            <span style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>Ranked by missing fields</span>
           </div>
-          <div className="space-y-2 max-h-96 overflow-y-auto pr-1">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 360, overflowY: 'auto', paddingRight: 4 }}>
             {worklist.map(({ restaurant, missingFields, completenessScore }) => (
               <div
                 key={restaurant.uid || restaurant.restaurant_id}
                 onClick={() => onSelectRestaurant && onSelectRestaurant(restaurant)}
-                className="p-3 border border-gray-200 rounded-lg hover:border-emerald-500 hover:bg-emerald-50/30 transition cursor-pointer flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
+                className="tm-list-row"
+                style={{
+                  padding: '10px 12px',
+                  borderRadius: 10,
+                  border: '1px solid var(--border)',
+                  background: 'var(--surface-2)',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 8,
+                }}
               >
-                <div>
-                  <h4 className="font-semibold text-sm text-gray-900">{restaurant.name}</h4>
-                  <p className="text-xs text-gray-500">{restaurant.locality || restaurant.address || 'Address not listed'}</p>
+                <div style={{ minWidth: 0 }}>
+                  <h4 style={{ margin: 0, fontSize: 13.5, fontWeight: 600, color: 'var(--text)' }}>
+                    {restaurant.name || restaurant.restaurant_name}
+                  </h4>
+                  <p style={{ margin: '2px 0 0', fontSize: 11.5, color: 'var(--text-muted)' }}>
+                    {restaurant.locality || restaurant.address || 'Address not listed'}
+                  </p>
                 </div>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-xs font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-800">
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
+                  <span
+                    style={{
+                      fontSize: 11,
+                      fontWeight: 600,
+                      padding: '2px 8px',
+                      borderRadius: 999,
+                      background: 'rgba(255, 184, 77, 0.14)',
+                      color: 'var(--warn)',
+                      border: '1px solid rgba(255, 184, 77, 0.3)',
+                    }}
+                  >
                     {completenessScore}/5 complete
                   </span>
                   {missingFields.slice(0, 2).map(f => (
-                    <span key={f} className="text-[11px] px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 border border-gray-200">
+                    <span
+                      key={f}
+                      style={{
+                        fontSize: 10.5,
+                        padding: '2px 7px',
+                        borderRadius: 6,
+                        background: 'var(--surface)',
+                        color: 'var(--text-muted)',
+                        border: '1px solid var(--border)',
+                      }}
+                    >
                       Need {f}
                     </span>
                   ))}
                   {missingFields.length > 2 && (
-                    <span className="text-[11px] text-gray-400">+{missingFields.length - 2} more</span>
+                    <span style={{ fontSize: 10.5, color: 'var(--text-muted)' }}>
+                      +{missingFields.length - 2} more
+                    </span>
                   )}
                 </div>
               </div>
